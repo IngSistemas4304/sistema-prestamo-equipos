@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar equipo</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .contenedor {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h1 {
+            color: #17365d;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 5px;
+            background: #17365d;
+            color: white;
+            cursor: pointer;
+            margin-top: 22px;
+        }
+
+        button:hover {
+            background: #2f75b5;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            color: #17365d;
+            text-decoration: none;
+        }
+
+        #mensaje {
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .exito {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>REGISTRAR EQUIPO</h1>
+
+        <p>Complete los datos para agregar un equipo al inventario.</p>
+
+        <form id="formularioEquipo">
+
+            <label for="codigo">Código:</label>
+            <input type="text" id="codigo" required>
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" required>
+
+            <label for="categoria">Categoría:</label>
+            <select id="categoria" required>
+                <option value="">Seleccione una categoría</option>
+            </select>
+
+            <label for="descripcion">Descripción:</label>
+            <textarea id="descripcion" required></textarea>
+
+            <label for="caracteristicas">Características:</label>
+            <textarea id="caracteristicas" required></textarea>
+
+            <label for="estado">Estado:</label>
+            <select id="estado" required>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="RESERVADO">Reservado</option>
+                <option value="PRESTADO">Prestado</option>
+                <option value="MANTENIMIENTO">Mantenimiento</option>
+                <option value="INACTIVO">Inactivo</option>
+            </select>
+
+            <button type="submit" id="botonRegistrar">
+                Registrar equipo
+            </button>
+
+        </form>
+
+        <p id="mensaje"></p>
+
+        <a class="volver" href="/equipos">Volver al inventario</a>
+
+    </div>
+
+    <script>
+
+        const formulario = document.getElementById("formularioEquipo");
+        const mensaje = document.getElementById("mensaje");
+        const boton = document.getElementById("botonRegistrar");
+
+        async function cargarCategorias() {
+
+            const select = document.getElementById("categoria");
+
+            try {
+
+                const respuesta = await fetch("/api/categorias");
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudieron cargar las categorías.");
+                }
+
+                const categorias = await respuesta.json();
+
+                categorias.forEach(categoria => {
+
+                    if (categoria.estado === "ACTIVO") {
+
+                        const opcion = document.createElement("option");
+
+                        opcion.value = categoria.idCategoria;
+                        opcion.textContent = categoria.nombre;
+
+                        select.appendChild(opcion);
+                    }
+
+                });
+
+            } catch (error) {
+
+                mensaje.textContent = error.message;
+                mensaje.className = "error";
+
+            }
+        }
+
+        formulario.addEventListener("submit", async function(evento) {
+
+            evento.preventDefault();
+
+            const equipo = {
+                codigo: document.getElementById("codigo").value.trim(),
+                nombre: document.getElementById("nombre").value.trim(),
+                descripcion: document.getElementById("descripcion").value.trim(),
+                caracteristicas: document.getElementById("caracteristicas").value.trim(),
+                estado: document.getElementById("estado").value,
+                categoria: {
+                    idCategoria: Number(document.getElementById("categoria").value)
+                }
+            };
+
+            boton.disabled = true;
+            mensaje.textContent = "Registrando equipo...";
+            mensaje.className = "";
+
+            try {
+
+                const respuesta = await fetch("/api/equipos", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(equipo)
+                });
+
+                if (!respuesta.ok) {
+
+                    const error = await respuesta.text();
+
+                    throw new Error(error || "No fue posible registrar el equipo.");
+                }
+
+                mensaje.textContent = "Equipo registrado correctamente.";
+                mensaje.className = "exito";
+
+                formulario.reset();
+
+            } catch (error) {
+
+                mensaje.textContent = error.message;
+                mensaje.className = "error";
+
+            } finally {
+
+                boton.disabled = false;
+
+            }
+
+        });
+
+        cargarCategorias();
+
+    </script>
+
+</body>
+</html>

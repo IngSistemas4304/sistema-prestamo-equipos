@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de equipos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h1, h2 {
+            color: #17365d;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        input, select, textarea {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .filtros input,
+        .filtros select {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            background: #17365d;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2f75b5;
+        }
+
+        .limpiar {
+            background: #6c757d;
+        }
+
+        .editar {
+            background: #198754;
+        }
+
+        .editar:hover {
+            background: #146c43;
+        }
+
+        .auditoria {
+            background: #6f42c1;
+        }
+
+        .auditoria:hover {
+            background: #59339d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .mensaje {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .acciones {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            color: #17365d;
+            text-decoration: none;
+        }
+
+        /* Ventanas emergentes */
+
+        #modalDetalles,
+        #modalEditar,
+        #modalAuditoria {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #modalDetalles > div,
+        #modalEditar > div {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 450px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #modalAuditoria > div {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 1000px;
+            max-width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #modalDetalles h2,
+        #modalEditar h2,
+        #modalAuditoria h2 {
+            margin-top: 0;
+            color: #17365d;
+        }
+
+        #modalDetalles p {
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .formulario-edicion {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .formulario-edicion label {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .formulario-edicion input,
+        .formulario-edicion select,
+        .formulario-edicion textarea {
+            width: 100%;
+        }
+
+        .formulario-edicion textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .botones-modal {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .cancelar {
+            background: #6c757d;
+        }
+
+        .cerrar {
+            margin-top: 15px;
+        }
+
+        .tabla-auditoria {
+            overflow-x: auto;
+        }
+
+        .tabla-auditoria table {
+            min-width: 750px;
+        }
+
+        .tabla-auditoria td {
+            overflow-wrap: anywhere;
+        }
+
+        @media(max-width: 700px) {
+            .contenedor {
+                padding: 15px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>INVENTARIO DE EQUIPOS</h1>
+
+        <p>Consulta y filtra los equipos registrados en el sistema.</p>
+
+        <div class="filtros">
+
+            <input type="text"
+                   id="buscarTexto"
+                   placeholder="Buscar por código, nombre o descripción">
+
+            <select id="filtroCategoria">
+                <option value="">Todas las categorías</option>
+            </select>
+
+            <select id="filtroEstado">
+                <option value="">Todos los estados</option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="RESERVADO">Reservado</option>
+                <option value="PRESTADO">Prestado</option>
+                <option value="MANTENIMIENTO">Mantenimiento</option>
+                <option value="INACTIVO">Inactivo</option>
+            </select>
+
+            <button onclick="filtrarEquipos()">Buscar</button>
+
+            <button class="limpiar" onclick="limpiarFiltros()">
+                Limpiar
+            </button>
+
+        </div>
+
+        <p id="mensaje"></p>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Descripción</th>
+                    <th>Características</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="tablaEquipos">
+
+                <tr>
+                    <td colspan="7" class="mensaje">
+                        Cargando equipos...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="acciones">
+
+            <button onclick="cargarEquipos()">
+                Actualizar inventario
+            </button>
+
+            <button class="auditoria" onclick="abrirAuditoria()">
+                Ver historial de auditoría
+            </button>
+
+        </div>
+
+        <a class="volver" href="/">Volver al menú principal</a>
+
+    </div>
+
+    <!-- Ventana emergente con los detalles del equipo -->
+
+    <div id="modalDetalles">
+
+        <div>
+
+            <h2>Detalles del equipo</h2>
+
+            <p><strong>Código:</strong> <span id="detalleCodigo"></span></p>
+            <p><strong>Nombre:</strong> <span id="detalleNombre"></span></p>
+            <p><strong>Categoría:</strong> <span id="detalleCategoria"></span></p>
+            <p><strong>Descripción:</strong> <span id="detalleDescripcion"></span></p>
+            <p><strong>Características:</strong> <span id="detalleCaracteristicas"></span></p>
+            <p><strong>Estado:</strong> <span id="detalleEstado"></span></p>
+
+            <button class="cerrar" onclick="cerrarDetalles()">
+                Cerrar
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Ventana emergente para editar un equipo -->
+
+    <div id="modalEditar">
+
+        <div>
+
+            <h2>Editar equipo</h2>
+
+            <form id="formularioEditar" class="formulario-edicion">
+
+                <input type="hidden" id="editarId">
+
+                <label for="editarCodigo">Código:</label>
+                <input type="text" id="editarCodigo" required>
+
+                <label for="editarNombre">Nombre:</label>
+                <input type="text" id="editarNombre" required>
+
+                <label for="editarCategoria">Categoría:</label>
+                <select id="editarCategoria" required>
+                    <option value="">Seleccione una categoría</option>
+                </select>
+
+                <label for="editarDescripcion">Descripción:</label>
+                <textarea id="editarDescripcion" required></textarea>
+
+                <label for="editarCaracteristicas">Características:</label>
+                <textarea id="editarCaracteristicas" required></textarea>
+
+                <label for="editarEstado">Estado:</label>
+                <select id="editarEstado" required>
+                    <option value="DISPONIBLE">Disponible</option>
+                    <option value="RESERVADO">Reservado</option>
+                    <option value="PRESTADO">Prestado</option>
+                    <option value="MANTENIMIENTO">Mantenimiento</option>
+                    <option value="INACTIVO">Inactivo</option>
+                </select>
+
+                <div class="botones-modal">
+
+                    <button type="submit">
+                        Guardar cambios
+                    </button>
+
+                    <button type="button"
+                            class="cancelar"
+                            onclick="cerrarEdicion()">
+                        Cancelar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Ventana emergente del historial de auditoría -->
+
+    <div id="modalAuditoria">
+
+        <div>
+
+            <h2>Historial de auditoría</h2>
+
+            <p>
+                Consulta las acciones realizadas sobre los equipos
+                y los usuarios responsables.
+            </p>
+
+            <p id="mensajeAuditoria">
+                Cargando historial...
+            </p>
+
+            <div class="tabla-auditoria">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ID Usuario</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                            <th>Fecha y hora</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaAuditoria">
+
+                        <tr>
+                            <td colspan="5" class="mensaje">
+                                Cargando historial...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <button class="cerrar" onclick="cerrarAuditoria()">
+                Cerrar historial
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let equipos = [];
+        let categorias = [];
+
+        async function cargarEquipos() {
+
+            const tabla = document.getElementById("tablaEquipos");
+            const mensaje = document.getElementById("mensaje");
+
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="7" class="mensaje">Cargando equipos...</td>
+                </tr>
+            `;
+
+            try {
+
+                const respuesta = await fetch("/api/equipos");
+
+                if (!respuesta.ok) {
+                    throw new Error("No fue posible consultar los equipos.");
+                }
+
+                equipos = await respuesta.json();
+
+                mostrarEquipos(equipos);
+
+                mensaje.textContent = "Total de equipos encontrados: " + equipos.length;
+
+            } catch (error) {
+
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="mensaje">
+                            Error al cargar el inventario.
+                        </td>
+                    </tr>
+                `;
+
+                mensaje.textContent = error.message;
+
+            }
+        }
+
+        async function cargarCategorias() {
+
+            const filtro = document.getElementById("filtroCategoria");
+            const selectorEditar = document.getElementById("editarCategoria");
+
+            try {
+
+                const respuesta = await fetch("/api/categorias");
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudieron cargar las categorías.");
+                }
+
+                categorias = await respuesta.json();
+
+                filtro.innerHTML = '<option value="">Todas las categorías</option>';
+                selectorEditar.innerHTML = '<option value="">Seleccione una categoría</option>';
+
+                categorias.forEach(categoria => {
+
+                    if (categoria.estado === "ACTIVO") {
+
+                        const opcionFiltro = document.createElement("option");
+
+                        opcionFiltro.value = categoria.idCategoria;
+                        opcionFiltro.textContent = categoria.nombre;
+
+                        filtro.appendChild(opcionFiltro);
+
+                    }
+
+                    const opcionEditar = document.createElement("option");
+
+                    opcionEditar.value = categoria.idCategoria;
+                    opcionEditar.textContent = categoria.nombre;
+
+                    if (categoria.estado !== "ACTIVO") {
+                        opcionEditar.textContent += " (Inactiva)";
+                    }
+
+                    selectorEditar.appendChild(opcionEditar);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+        }
+
+        function mostrarEquipos(lista) {
+
+            const tabla = document.getElementById("tablaEquipos");
+
+            tabla.innerHTML = "";
+
+            if (lista.length === 0) {
+
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="mensaje">
+                            No se encontraron equipos.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            lista.forEach(equipo => {
+
+                const fila = document.createElement("tr");
+
+                fila.innerHTML = `
+                    <td>${equipo.codigo ?? ""}</td>
+                    <td>${equipo.nombre ?? ""}</td>
+                    <td>${equipo.categoria?.nombre ?? "Sin categoría"}</td>
+                    <td>${equipo.descripcion ?? ""}</td>
+                    <td>${equipo.caracteristicas ?? ""}</td>
+                    <td class="estado">${equipo.estado ?? ""}</td>
+                    <td>
+                        <button type="button"
+                                onclick="verDetalles(${equipo.idEquipo})">
+                            Ver detalles
+                        </button>
+
+                        <button type="button"
+                                class="editar"
+                                onclick="editarEquipo(${equipo.idEquipo})">
+                            Editar
+                        </button>
+                    </td>
+                `;
+
+                tabla.appendChild(fila);
+
+            });
+        }
+
+        async function verDetalles(id) {
+
+            try {
+
+                const respuesta = await fetch(`/api/equipos/${id}`);
+
+                if (!respuesta.ok) {
+                    alert("No se pudieron consultar los detalles del equipo.");
+                    return;
+                }
+
+                const equipo = await respuesta.json();
+
+                document.getElementById("detalleCodigo").textContent = equipo.codigo ?? "";
+                document.getElementById("detalleNombre").textContent = equipo.nombre ?? "";
+                document.getElementById("detalleCategoria").textContent = equipo.categoria?.nombre ?? "Sin categoría";
+                document.getElementById("detalleDescripcion").textContent = equipo.descripcion ?? "";
+                document.getElementById("detalleCaracteristicas").textContent = equipo.caracteristicas ?? "";
+                document.getElementById("detalleEstado").textContent = equipo.estado ?? "";
+
+                document.getElementById("modalDetalles").style.display = "flex";
+
+            } catch (error) {
+
+                alert("Ocurrió un error al consultar los detalles.");
+                console.error(error);
+
+            }
+        }
+
+        function cerrarDetalles() {
+
+            document.getElementById("modalDetalles").style.display = "none";
+
+        }
+
+        async function editarEquipo(id) {
+
+            try {
+
+                await cargarCategorias();
+
+                const respuesta = await fetch(`/api/equipos/${id}`);
+
+                if (!respuesta.ok) {
+                    alert("No se pudo consultar el equipo para editarlo.");
+                    return;
+                }
+
+                const equipo = await respuesta.json();
+
+                document.getElementById("editarId").value = equipo.idEquipo;
+                document.getElementById("editarCodigo").value = equipo.codigo ?? "";
+                document.getElementById("editarNombre").value = equipo.nombre ?? "";
+                document.getElementById("editarCategoria").value =
+                    equipo.categoria?.idCategoria ?? "";
+                document.getElementById("editarDescripcion").value = equipo.descripcion ?? "";
+                document.getElementById("editarCaracteristicas").value = equipo.caracteristicas ?? "";
+                document.getElementById("editarEstado").value = equipo.estado ?? "DISPONIBLE";
+
+                document.getElementById("modalEditar").style.display = "flex";
+
+            } catch (error) {
+
+                alert("Ocurrió un error al cargar el equipo.");
+                console.error(error);
+
+            }
+        }
+
+        function cerrarEdicion() {
+
+            document.getElementById("modalEditar").style.display = "none";
+
+            document.getElementById("formularioEditar").reset();
+
+        }
+
+        document.getElementById("formularioEditar").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const id = document.getElementById("editarId").value;
+
+            const equipoActualizado = {
+
+                codigo: document.getElementById("editarCodigo").value.trim(),
+
+                nombre: document.getElementById("editarNombre").value.trim(),
+
+                categoria: {
+                    idCategoria: Number(document.getElementById("editarCategoria").value)
+                },
+
+                descripcion: document.getElementById("editarDescripcion").value.trim(),
+
+                caracteristicas: document.getElementById("editarCaracteristicas").value.trim(),
+
+                estado: document.getElementById("editarEstado").value
+
+            };
+
+            try {
+
+                const respuesta = await fetch(`/api/equipos/${id}`, {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(equipoActualizado)
+
+                });
+
+                if (!respuesta.ok) {
+
+                    const error = await respuesta.text();
+
+                    alert(error || "No fue posible actualizar el equipo.");
+
+                    return;
+                }
+
+                alert("Equipo actualizado correctamente.");
+
+                cerrarEdicion();
+
+                await cargarEquipos();
+
+            } catch (error) {
+
+                alert("Ocurrió un error al actualizar el equipo.");
+
+                console.error(error);
+
+            }
+
+        });
+
+        async function filtrarEquipos() {
+
+            const texto = document.getElementById("buscarTexto").value.trim();
+            const categoria = document.getElementById("filtroCategoria").value;
+            const estado = document.getElementById("filtroEstado").value;
+
+            let resultado = [...equipos];
+
+            if (texto !== "") {
+
+                resultado = resultado.filter(equipo => {
+
+                    const codigo = (equipo.codigo || "").toLowerCase();
+                    const nombre = (equipo.nombre || "").toLowerCase();
+                    const descripcion = (equipo.descripcion || "").toLowerCase();
+
+                    const busqueda = texto.toLowerCase();
+
+                    return codigo.includes(busqueda)
+                        || nombre.includes(busqueda)
+                        || descripcion.includes(busqueda);
+
+                });
+            }
+
+            if (categoria !== "") {
+
+                resultado = resultado.filter(equipo =>
+                    equipo.categoria
+                    && String(equipo.categoria.idCategoria) === categoria
+                );
+
+            }
+
+            if (estado !== "") {
+
+                resultado = resultado.filter(equipo =>
+                    equipo.estado === estado
+                );
+
+            }
+
+            mostrarEquipos(resultado);
+
+            document.getElementById("mensaje").textContent =
+                "Equipos encontrados: " + resultado.length;
+
+        }
+
+        function limpiarFiltros() {
+
+            document.getElementById("buscarTexto").value = "";
+            document.getElementById("filtroCategoria").value = "";
+            document.getElementById("filtroEstado").value = "";
+
+            mostrarEquipos(equipos);
+
+            document.getElementById("mensaje").textContent =
+                "Total de equipos encontrados: " + equipos.length;
+
+        }
+
+        // HISTORIAL DE AUDITORÍA
+
+        async function abrirAuditoria() {
+
+            document.getElementById("modalAuditoria").style.display = "flex";
+
+            await cargarAuditoria();
+
+        }
+
+        async function cargarAuditoria() {
+
+            const tabla = document.getElementById("tablaAuditoria");
+            const mensaje = document.getElementById("mensajeAuditoria");
+
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="5" class="mensaje">
+                        Cargando historial...
+                    </td>
+                </tr>
+            `;
+
+            mensaje.textContent = "Consultando registros...";
+
+            try {
+
+                const respuesta = await fetch("/api/equipos/auditoria");
+
+                if (!respuesta.ok) {
+                    throw new Error("No fue posible consultar el historial.");
+                }
+
+                const registros = await respuesta.json();
+
+                tabla.innerHTML = "";
+
+                if (registros.length === 0) {
+
+                    tabla.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="mensaje">
+                                No hay registros de auditoría.
+                            </td>
+                        </tr>
+                    `;
+
+                    mensaje.textContent = "No se encontraron registros.";
+
+                    return;
+                }
+
+                registros.forEach(registro => {
+
+                    const fila = document.createElement("tr");
+
+                    const fecha = registro.fecha
+                        ? new Date(registro.fecha).toLocaleString("es-CO")
+                        : "Sin fecha";
+
+                    const valores = [
+                        registro.idAuditoria,
+                        registro.idUsuario ?? "No registrado",
+                        registro.accion ?? "",
+                        registro.descripcion ?? "",
+                        fecha
+                    ];
+
+                    valores.forEach(valor => {
+
+                        const celda = document.createElement("td");
+
+                        celda.textContent = valor;
+
+                        fila.appendChild(celda);
+
+                    });
+
+                    tabla.appendChild(fila);
+
+                });
+
+                mensaje.textContent =
+                    "Total de registros encontrados: " + registros.length;
+
+            } catch (error) {
+
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="mensaje">
+                            Error al cargar el historial.
+                        </td>
+                    </tr>
+                `;
+
+                mensaje.textContent = error.message;
+
+            }
+        }
+
+        function cerrarAuditoria() {
+
+            document.getElementById("modalAuditoria").style.display = "none";
+
+        }
+
+        document.getElementById("buscarTexto").addEventListener("keyup", function(event) {
+
+            if (event.key === "Enter") {
+                filtrarEquipos();
+            }
+
+        });
+
+        cargarCategorias();
+        cargarEquipos();
+
+    </script>
+
+</body>
+</html>
