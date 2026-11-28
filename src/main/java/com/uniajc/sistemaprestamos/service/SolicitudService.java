@@ -10,19 +10,23 @@ import com.uniajc.sistemaprestamos.entity.Equipo;
 import com.uniajc.sistemaprestamos.entity.Solicitud;
 import com.uniajc.sistemaprestamos.repository.EquipoRepository;
 import com.uniajc.sistemaprestamos.repository.SolicitudRepository;
+import com.uniajc.sistemaprestamos.repository.UsuarioRepository;
 
 @Service
 public class SolicitudService {
 
     private final SolicitudRepository solicitudRepository;
     private final EquipoRepository equipoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public SolicitudService(
             SolicitudRepository solicitudRepository,
-            EquipoRepository equipoRepository) {
+            EquipoRepository equipoRepository,
+            UsuarioRepository usuarioRepository) {
 
         this.solicitudRepository = solicitudRepository;
         this.equipoRepository = equipoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // HU-05 y HU-06: Registrar una solicitud
@@ -58,6 +62,11 @@ public class SolicitudService {
                     "Debe indicar el usuario y el equipo");
         }
 
+        // Verificar que el usuario exista
+        usuarioRepository.findById(solicitud.getIdUsuario())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El usuario seleccionado no existe"));
+
         // Validar motivo
         if (solicitud.getMotivo() == null ||
             solicitud.getMotivo().isBlank()) {
@@ -80,7 +89,7 @@ public class SolicitudService {
                     "El equipo no está disponible para solicitudes");
         }
 
-        // Verificar cruce de fechas con otras solicitudes
+        // Verificar cruce de fechas
         boolean existeCruce = solicitudRepository
                 .existsByIdEquipoAndEstadoInAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqual(
                         solicitud.getIdEquipo(),
@@ -111,6 +120,11 @@ public class SolicitudService {
     // HU-08: Consultar solicitudes de un usuario
     public List<Solicitud> consultarPorUsuario(Integer idUsuario) {
 
+        if (idUsuario == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar un usuario válido");
+        }
+
         return solicitudRepository.findByIdUsuario(idUsuario);
     }
 
@@ -127,13 +141,18 @@ public class SolicitudService {
             Long idSolicitud,
             Integer idUsuario) {
 
+        if (idSolicitud == null || idUsuario == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar una solicitud y un usuario válidos");
+        }
+
         Solicitud solicitud = solicitudRepository.findById(
                 idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La solicitud no existe"));
 
-        // Verificar que sea del usuario que solicita cancelar
-        if (idUsuario == null ||
+        // Verificar que la solicitud pertenezca al usuario
+        if (solicitud.getIdUsuario() == null ||
             !solicitud.getIdUsuario().equals(idUsuario)) {
 
             throw new IllegalArgumentException(

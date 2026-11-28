@@ -1,4 +1,3 @@
-
 package com.uniajc.sistemaprestamos.controller;
 
 import jakarta.servlet.http.HttpSession;
@@ -18,6 +17,7 @@ public class DecisionSolicitudController {
 
     public DecisionSolicitudController(
             DecisionSolicitudService decisionService) {
+
         this.decisionService = decisionService;
     }
 
@@ -29,14 +29,57 @@ public class DecisionSolicitudController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
+        // Obtener el rol de la sesión
+        String rolUsuario =
+                (String) session.getAttribute("rolUsuario");
+
+        // Verificar permisos
+        if (rolUsuario == null ||
+            (!rolUsuario.equalsIgnoreCase("ADMIN") &&
+             !rolUsuario.equalsIgnoreCase("ENCARGADO"))) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "No tienes permisos para aprobar o rechazar solicitudes");
+
+            return "redirect:/";
+        }
+
+        // Validar ID de solicitud
+        if (idSolicitud == null) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "La solicitud indicada no es válida");
+
+            return "redirect:/solicitudes/pendientes/vista";
+        }
+
+        // Validar decisión
+        if (decision == null ||
+            (!decision.equalsIgnoreCase("APROBADA") &&
+             !decision.equalsIgnoreCase("RECHAZADA"))) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "La decisión debe ser APROBADA o RECHAZADA");
+
+            return "redirect:/solicitudes/pendientes/vista";
+        }
+
         try {
+
             Integer idResponsable =
                     (Integer) session.getAttribute("idUsuario");
+
+            if (idResponsable == null) {
+                return "redirect:/login";
+            }
 
             decisionService.registrarDecision(
                     idSolicitud,
                     idResponsable,
-                    decision,
+                    decision.toUpperCase(),
                     observacion
             );
 
@@ -46,6 +89,7 @@ public class DecisionSolicitudController {
             );
 
         } catch (IllegalArgumentException e) {
+
             redirectAttributes.addFlashAttribute(
                     "error",
                     e.getMessage()

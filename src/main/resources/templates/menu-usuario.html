@@ -50,6 +50,11 @@
         a:hover {
             background-color: #2f75b5;
         }
+
+        .rol {
+            color: #2f75b5;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -59,19 +64,56 @@
 
         <h1>GESTIÓN DE USUARIOS</h1>
 
+        <p>
+            Bienvenido,
+            <span th:text="${session.nombreUsuario}">Usuario</span>
+        </p>
+
+        <p>
+            Rol:
+            <span class="rol" th:text="${session.rolUsuario}">ROL</span>
+        </p>
+
         <p>Seleccione la operación que desea realizar.</p>
 
-        <a th:href="@{/usuarios/nuevo}">
-            REGISTRAR USUARIO
-        </a>
+        <!-- OPCIONES DEL ADMINISTRADOR -->
+        <div th:if="${session.rolUsuario == 'ADMIN'}">
 
-        <a th:href="@{/usuarios}">
-            CONSULTAR USUARIOS
-        </a>
+            <a th:href="@{/usuarios/nuevo}">
+                REGISTRAR USUARIO
+            </a>
 
-        <a th:href="@{/solicitudes/mis-solicitudes}">
-            MIS SOLICITUDES
-        </a>
+            <a th:href="@{/usuarios}">
+                CONSULTAR USUARIOS
+            </a>
+
+        </div>
+
+        <!-- OPCIONES DEL ENCARGADO -->
+        <div th:if="${session.rolUsuario == 'ENCARGADO'}">
+
+            <a th:href="@{/solicitudes/pendientes/vista}">
+                CONSULTAR SOLICITUDES PENDIENTES
+            </a>
+
+            <a th:href="@{/gestion-prestamos}">
+                GESTIONAR PRÉSTAMOS
+            </a>
+
+        </div>
+
+        <!-- OPCIONES DEL SOLICITANTE -->
+        <div th:if="${session.rolUsuario == 'SOLICITANTE'}">
+
+            <a th:href="@{/solicitudes/nueva}">
+                REALIZAR SOLICITUD
+            </a>
+
+            <a th:href="@{/solicitudes/mis-solicitudes}">
+                MIS SOLICITUDES
+            </a>
+
+        </div>
 
         <a th:href="@{/}">
             VOLVER AL MENÚ PRINCIPAL

@@ -1,5 +1,6 @@
 package com.uniajc.sistemaprestamos.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
@@ -33,26 +34,66 @@ public class UsuarioWebController {
         return "login";
     }
 
-    // Validar inicio de sesión
+    // Validar inicio de sesión y guardar el rol
     @PostMapping("/login")
     public String iniciarSesion(
             @RequestParam Integer idUsuario,
             @RequestParam String clave,
-            HttpSession session,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         try {
             Usuario usuario = usuarioService.iniciarSesion(
                     idUsuario, clave);
 
-            session.setAttribute("idUsuario", usuario.getIdUsuario());
-            session.setAttribute("nombreUsuario", usuario.getNombre());
+            // Verificar que el usuario tenga un rol asignado
+            if (usuario.getRol() == null
+                    || usuario.getRol().getCodigo() == null
+                    || usuario.getRol().getCodigo().isBlank()) {
+
+                redirectAttributes.addFlashAttribute(
+                        "error",
+                        "El usuario no tiene un rol configurado");
+
+                return "redirect:/login";
+            }
+
+            // Invalidar la sesión anterior por seguridad
+            HttpSession sesionAnterior = request.getSession(false);
+
+            if (sesionAnterior != null) {
+                sesionAnterior.invalidate();
+            }
+
+            // Crear una nueva sesión
+            HttpSession session = request.getSession(true);
+
+            // Guardar los datos del usuario
+            session.setAttribute(
+                    "idUsuario",
+                    usuario.getIdUsuario());
+
+            session.setAttribute(
+                    "nombreUsuario",
+                    usuario.getNombre());
+
+            // Guardar el código del rol
+            String codigoRol = usuario.getRol()
+                    .getCodigo()
+                    .trim()
+                    .toUpperCase();
+
+            session.setAttribute(
+                    "rolUsuario",
+                    codigoRol);
 
             return "redirect:/";
 
         } catch (IllegalArgumentException e) {
+
             redirectAttributes.addFlashAttribute(
-                    "error", "ID de usuario o clave incorrectos");
+                    "error",
+                    "ID de usuario o clave incorrectos");
 
             return "redirect:/login";
         }
@@ -88,13 +129,16 @@ public class UsuarioWebController {
             usuarioService.registrarUsuario(usuario);
 
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "Usuario registrado correctamente");
+                    "mensaje",
+                    "Usuario registrado correctamente");
 
             return "redirect:/usuarios/nuevo";
 
         } catch (IllegalArgumentException e) {
+
             redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
+                    "error",
+                    e.getMessage());
 
             return "redirect:/usuarios/nuevo";
         }
@@ -103,7 +147,10 @@ public class UsuarioWebController {
     // Consultar usuarios
     @GetMapping("/usuarios")
     public String mostrarListadoUsuarios(Model model) {
-        model.addAttribute("usuarios", usuarioService.listarUsuarios());
+        model.addAttribute(
+                "usuarios",
+                usuarioService.listarUsuarios());
+
         return "lista-usuarios";
     }
 
@@ -118,14 +165,19 @@ public class UsuarioWebController {
         return "menu-usuario";
     }
 
-    // Editar usuario
+    // Mostrar formulario de edición
     @GetMapping("/usuarios/editar/{id}")
     public String mostrarFormularioEdicion(
             @org.springframework.web.bind.annotation.PathVariable Integer id,
             Model model) {
 
-        model.addAttribute("usuario", usuarioService.buscarPorId(id));
-        model.addAttribute("roles", rolRepository.findAll());
+        model.addAttribute(
+                "usuario",
+                usuarioService.buscarPorId(id));
+
+        model.addAttribute(
+                "roles",
+                rolRepository.findAll());
 
         return "editar-usuario";
     }
@@ -148,11 +200,14 @@ public class UsuarioWebController {
                     idUsuario, nombre, email, rol);
 
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "Usuario actualizado correctamente");
+                    "mensaje",
+                    "Usuario actualizado correctamente");
 
         } catch (IllegalArgumentException e) {
+
             redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
+                    "error",
+                    e.getMessage());
 
             return "redirect:/usuarios/editar/" + idUsuario;
         }
@@ -169,7 +224,8 @@ public class UsuarioWebController {
         usuarioService.desactivarUsuario(idUsuario);
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Usuario desactivado correctamente");
+                "mensaje",
+                "Usuario desactivado correctamente");
 
         return "redirect:/usuarios";
     }

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,6 +26,11 @@
         h1 {
             color: #17365d;
             text-align: center;
+        }
+
+        .usuario {
+            text-align: center;
+            color: #555;
         }
 
         table {
@@ -92,22 +98,51 @@
             background: #f8d7da;
             color: #721c24;
         }
+
+        .volver {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .volver:hover {
+            background: #2f75b5;
+        }
     </style>
 </head>
 
 <body>
+
 <div class="contenedor">
 
     <h1>Solicitudes pendientes</h1>
+
+    <p class="usuario">
+        Usuario:
+        <strong th:text="${session.nombreUsuario}">Usuario</strong>
+        |
+        Rol:
+        <strong th:text="${session.rolUsuario}">ROL</strong>
+    </p>
+
     <p>Revisa las solicitudes realizadas por los usuarios.</p>
 
-    <p th:if="${mensaje}" class="alerta exito"
-       th:text="${mensaje}"></p>
+    <p th:if="${mensaje}"
+       class="alerta exito"
+       th:text="${mensaje}">
+    </p>
 
-    <p th:if="${error}" class="alerta error"
-       th:text="${error}"></p>
+    <p th:if="${error}"
+       class="alerta error"
+       th:text="${error}">
+    </p>
 
     <table>
+
         <thead>
             <tr>
                 <th>N.º solicitud</th>
@@ -121,47 +156,73 @@
         </thead>
 
         <tbody>
+
             <tr th:each="solicitud : ${solicitudes}">
+
                 <td th:text="${solicitud.idSolicitud}"></td>
+
                 <td th:text="${solicitud.idUsuario}"></td>
+
                 <td th:text="${solicitud.idEquipo}"></td>
+
                 <td th:text="${solicitud.fechaInicio}"></td>
+
                 <td th:text="${solicitud.fechaFin}"></td>
+
                 <td th:text="${solicitud.motivo}"></td>
 
                 <td>
-                    <form th:action="@{/decisiones/{idSolicitud}(idSolicitud=${solicitud.idSolicitud})}"
-                          method="post">
 
-                        <textarea name="observacion"
-                                  maxlength="500"
-                                  placeholder="Escribe una observación (opcional)"></textarea>
+                    <!-- Solo ADMIN y ENCARGADO pueden decidir -->
+                    <div th:if="${session.rolUsuario == 'ADMIN'
+                                  or session.rolUsuario == 'ENCARGADO'}">
 
-                        <button type="submit"
-                                name="decision"
-                                value="APROBADA"
-                                class="aprobar">
-                            Aprobar
-                        </button>
+                        <form th:action="@{/decisiones/{idSolicitud}(idSolicitud=${solicitud.idSolicitud})}"
+                              method="post">
 
-                        <button type="submit"
-                                name="decision"
-                                value="RECHAZADA"
-                                class="rechazar">
-                            Rechazar
-                        </button>
-                    </form>
+                            <textarea name="observacion"
+                                      maxlength="500"
+                                      placeholder="Escribe una observación (opcional)"></textarea>
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="APROBADA"
+                                    class="aprobar">
+                                Aprobar
+                            </button>
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="RECHAZADA"
+                                    class="rechazar">
+                                Rechazar
+                            </button>
+
+                        </form>
+
+                    </div>
+
                 </td>
+
             </tr>
 
             <tr th:if="${#lists.isEmpty(solicitudes)}">
+
                 <td colspan="7" class="mensaje">
                     No hay solicitudes pendientes.
                 </td>
+
             </tr>
+
         </tbody>
+
     </table>
 
+    <a th:href="@{/}" class="volver">
+        Volver al menú principal
+    </a>
+
 </div>
+
 </body>
 </html>

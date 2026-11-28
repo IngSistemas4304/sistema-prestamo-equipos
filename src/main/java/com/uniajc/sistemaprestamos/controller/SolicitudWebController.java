@@ -1,3 +1,4 @@
+
 package com.uniajc.sistemaprestamos.controller;
 
 import java.time.LocalDate;
@@ -38,8 +39,33 @@ public class SolicitudWebController {
         this.decisionService = decisionService;
     }
 
+    // Verifica si el usuario tiene alguno de los roles permitidos.
+    private boolean tieneRol(HttpSession session, String... roles) {
+
+        String rolUsuario = (String) session.getAttribute("rolUsuario");
+
+        if (rolUsuario == null) {
+            return false;
+        }
+
+        for (String rol : roles) {
+            if (rol.equalsIgnoreCase(rolUsuario)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Mostrar formulario para crear solicitudes.
     @GetMapping("/solicitudes/nueva")
-    public String mostrarFormulario(Model model) {
+    public String mostrarFormulario(
+            HttpSession session,
+            Model model) {
+
+        if (!tieneRol(session, "SOLICITANTE")) {
+            return "redirect:/";
+        }
 
         model.addAttribute("equipos",
                 equipoRepository.findByEstadoIgnoreCase("DISPONIBLE"));
@@ -47,9 +73,15 @@ public class SolicitudWebController {
         return "solicitudes";
     }
 
+    // Consultar únicamente las solicitudes del usuario de la sesión.
     @GetMapping("/solicitudes/mis-solicitudes")
     public String mostrarMisSolicitudes(
-            HttpSession session, Model model) {
+            HttpSession session,
+            Model model) {
+
+        if (!tieneRol(session, "SOLICITANTE")) {
+            return "redirect:/";
+        }
 
         Integer idUsuario = (Integer) session.getAttribute("idUsuario");
 
@@ -59,6 +91,7 @@ public class SolicitudWebController {
         Map<Long, List<DecisionSolicitud>> historial = new LinkedHashMap<>();
 
         for (Solicitud solicitud : solicitudes) {
+
             historial.put(
                     solicitud.getIdSolicitud(),
                     decisionService.consultarDecisiones(
@@ -72,8 +105,15 @@ public class SolicitudWebController {
         return "mis-solicitudes";
     }
 
+    // Mostrar solicitudes pendientes al administrador o encargado.
     @GetMapping("/solicitudes/pendientes/vista")
-    public String mostrarSolicitudesPendientes(Model model) {
+    public String mostrarSolicitudesPendientes(
+            HttpSession session,
+            Model model) {
+
+        if (!tieneRol(session, "ADMIN", "ENCARGADO")) {
+            return "redirect:/";
+        }
 
         model.addAttribute("solicitudes",
                 solicitudService.consultarPendientes());
@@ -81,6 +121,7 @@ public class SolicitudWebController {
         return "solicitudes-pendientes";
     }
 
+    // Registrar una nueva solicitud.
     @PostMapping("/solicitudes/crear")
     public String crearSolicitud(
             @RequestParam Long idEquipo,
@@ -94,7 +135,12 @@ public class SolicitudWebController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
+        if (!tieneRol(session, "SOLICITANTE")) {
+            return "redirect:/";
+        }
+
         try {
+
             Integer idUsuario = (Integer) session.getAttribute("idUsuario");
 
             Solicitud solicitud = new Solicitud();
@@ -107,31 +153,45 @@ public class SolicitudWebController {
             solicitudService.registrarSolicitud(solicitud);
 
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "Solicitud registrada correctamente");
+                    "mensaje",
+                    "Solicitud registrada correctamente");
 
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage());
         }
 
         return "redirect:/solicitudes/mis-solicitudes";
     }
 
+    // Cancelar una solicitud propia.
     @PostMapping("/solicitudes/cancelar")
     public String cancelarSolicitud(
             @RequestParam Long idSolicitud,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
+        if (!tieneRol(session, "SOLICITANTE")) {
+            return "redirect:/";
+        }
+
         try {
+
             Integer idUsuario = (Integer) session.getAttribute("idUsuario");
 
             solicitudService.cancelarSolicitud(idSolicitud, idUsuario);
 
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "Solicitud cancelada correctamente");
+                    "mensaje",
+                    "Solicitud cancelada correctamente");
 
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage());
         }
 
         return "redirect:/solicitudes/mis-solicitudes";

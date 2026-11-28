@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -9,7 +8,6 @@
     <title>Inicio - Sistema de Préstamo de Equipos</title>
 
     <style>
-
         body {
             font-family: Arial, sans-serif;
             background-color: #f2f4f8;
@@ -36,6 +34,17 @@
             color: #17365d;
         }
 
+        .informacion {
+            color: #555;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .rol {
+            color: #2f75b5;
+            font-weight: bold;
+        }
+
         a {
             display: block;
             background-color: #2f75b5;
@@ -49,9 +58,7 @@
         a:hover {
             background-color: #17365d;
         }
-
     </style>
-
 </head>
 
 <body>
@@ -68,21 +75,81 @@
 
         <h2>Menú principal</h2>
 
-        <a href="/menu-usuario">Gestión de usuarios</a>
+        <div class="informacion">
 
-        <a href="/solicitudes/nueva">Solicitar equipo</a>
+            <p>
+                Bienvenido,
+                <strong th:text="${session.nombreUsuario}">Usuario</strong>
+            </p>
 
-        <a href="/solicitudes/pendientes/vista">
-            Consultar solicitudes pendientes
-        </a>
+            <p>
+                Rol:
+                <span class="rol"
+                      th:text="${session.rolUsuario}">ROL</span>
+            </p>
 
-        <a href="/gestion-prestamos">
-            Gestión de préstamos y devoluciones
-        </a>
+        </div>
 
-        <a href="/equipos">
-            Inventario de equipos
-        </a>
+        <!-- OPCIONES DEL ADMINISTRADOR -->
+        <div th:if="${session.rolUsuario == 'ADMIN'}">
+
+            <h3>Administración del sistema</h3>
+
+            <a th:href="@{/menu-usuario}">
+                Gestión de usuarios
+            </a>
+
+            <a th:href="@{/equipos}">
+                Inventario de equipos
+            </a>
+
+            <a th:href="@{/solicitudes/pendientes/vista}">
+                Consultar solicitudes pendientes
+            </a>
+
+            <a th:href="@{/gestion-prestamos}">
+                Gestión de préstamos y devoluciones
+            </a>
+
+        </div>
+
+        <!-- OPCIONES DEL ENCARGADO -->
+        <div th:if="${session.rolUsuario == 'ENCARGADO'}">
+
+            <h3>Gestión de préstamos</h3>
+
+            <a th:href="@{/equipos}">
+                Consultar inventario de equipos
+            </a>
+
+            <a th:href="@{/solicitudes/pendientes/vista}">
+                Consultar solicitudes pendientes
+            </a>
+
+            <a th:href="@{/gestion-prestamos}">
+                Gestión de préstamos y devoluciones
+            </a>
+
+        </div>
+
+        <!-- OPCIONES DEL SOLICITANTE -->
+        <div th:if="${session.rolUsuario == 'SOLICITANTE'}">
+
+            <h3>Opciones del solicitante</h3>
+
+            <a th:href="@{/equipos}">
+                Consultar equipos disponibles
+            </a>
+
+            <a th:href="@{/solicitudes/nueva}">
+                Solicitar equipo
+            </a>
+
+            <a th:href="@{/solicitudes/mis-solicitudes}">
+                Consultar mis solicitudes
+            </a>
+
+        </div>
 
     </main>
 
