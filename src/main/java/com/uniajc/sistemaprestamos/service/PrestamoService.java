@@ -36,11 +36,23 @@ public class PrestamoService {
     }
 
     // =========================================
-    // REGISTRAR ENTREGA
+    // REGISTRAR ENTREGA - HU-11 Y HU-12
     // =========================================
 
     @Transactional
     public Prestamo registrarEntrega(RegistrarPrestamoRequest datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                    "Los datos de entrega son obligatorios.");
+        }
+
+        if (datos.fechaEntrega() == null
+                || datos.fechaDevolucionPrevista() == null) {
+
+            throw new IllegalArgumentException(
+                    "Debe indicar las fechas de entrega y devolución.");
+        }
 
         if (datos.fechaDevolucionPrevista()
                 .isBefore(datos.fechaEntrega())) {
@@ -49,28 +61,24 @@ public class PrestamoService {
                     "La fecha prevista no puede ser anterior a la fecha de entrega.");
         }
 
-        // Consultar la solicitud original
         Solicitud solicitud = solicitudRepository
                 .findById(datos.idSolicitud())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "La solicitud indicada no existe."));
 
-        // Verificar que esté aprobada
         if (!"APROBADA".equalsIgnoreCase(solicitud.getEstado())) {
 
             throw new IllegalStateException(
                     "No se puede registrar el préstamo porque la solicitud no está aprobada.");
         }
 
-        // Verificar que el equipo corresponda a la solicitud
         if (!solicitud.getIdEquipo().equals(datos.idEquipo())) {
 
             throw new IllegalArgumentException(
                     "El equipo seleccionado no corresponde a la solicitud aprobada.");
         }
 
-        // Verificar la fecha de devolución
         if (!solicitud.getFechaFin()
                 .equals(datos.fechaDevolucionPrevista())) {
 
@@ -78,17 +86,14 @@ public class PrestamoService {
                     "La fecha de devolución debe coincidir con la fecha aprobada en la solicitud.");
         }
 
-        // Evitar registrar dos préstamos para la misma solicitud
         if (prestamoRepository.existsByIdSolicitud(datos.idSolicitud())) {
 
             throw new IllegalStateException(
                     "Esta solicitud ya tiene un préstamo registrado.");
         }
 
-        // Obtener el usuario directamente de la solicitud
         Long idUsuario = solicitud.getIdUsuario().longValue();
 
-        // Verificar el equipo
         Equipo equipo = equipoRepository.findById(datos.idEquipo())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -100,7 +105,6 @@ public class PrestamoService {
                     "El equipo no está disponible para préstamo.");
         }
 
-        // Crear préstamo
         Prestamo prestamo = new Prestamo();
 
         prestamo.setIdSolicitud(datos.idSolicitud());
@@ -112,7 +116,8 @@ public class PrestamoService {
         prestamo.setObservaciones(datos.observaciones());
         prestamo.setEstado("ACTIVO");
 
-        // Actualizar estado del equipo
+        // El equipo cambia a PRESTADO únicamente al registrar
+        // la entrega física del equipo.
         equipo.setEstado("PRESTADO");
         equipoRepository.save(equipo);
 
@@ -128,13 +133,18 @@ public class PrestamoService {
     }
 
     // =========================================
-    // REGISTRAR DEVOLUCIÓN
+    // REGISTRAR DEVOLUCIÓN - HU-13 Y HU-15
     // =========================================
 
     @Transactional
     public Prestamo registrarDevolucion(
             Long idPrestamo,
             RegistrarDevolucionRequest datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                    "Los datos de devolución son obligatorios.");
+        }
 
         Prestamo prestamo = prestamoRepository.findById(idPrestamo)
                 .orElseThrow(() ->
@@ -145,6 +155,13 @@ public class PrestamoService {
 
             throw new IllegalStateException(
                     "El préstamo ya fue devuelto o no está activo.");
+        }
+
+        // Validar fecha
+        if (datos.fechaDevolucion() == null) {
+
+            throw new IllegalArgumentException(
+                    "Debe indicar la fecha de devolución.");
         }
 
         if (datos.fechaDevolucion()
@@ -158,6 +175,14 @@ public class PrestamoService {
 
             throw new IllegalArgumentException(
                     "La fecha de devolución no puede estar en el futuro.");
+        }
+
+        // Validar condición del equipo
+        if (datos.estadoEquipo() == null
+                || datos.estadoEquipo().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Debe indicar la condición del equipo.");
         }
 
         String condicion = datos.estadoEquipo()
@@ -175,6 +200,7 @@ public class PrestamoService {
                     "Estado inválido. Use BUENO, DAÑADO, MANTENIMIENTO o PERDIDO.");
         }
 
+        // Guardar información de la devolución
         prestamo.setFechaDevolucionReal(
                 datos.fechaDevolucion());
 
@@ -186,6 +212,7 @@ public class PrestamoService {
             prestamo.setObservaciones(datos.observaciones());
         }
 
+        // Actualizar estado del equipo
         Equipo equipo = prestamo.getEquipo();
 
         if ("BUENO".equals(condicion)) {
@@ -205,6 +232,7 @@ public class PrestamoService {
 
         Prestamo actualizado = prestamoRepository.save(prestamo);
 
+        // Registrar auditoría
         registrarAuditoria(
                 prestamo.getIdUsuario(),
                 "DEVOLUCION",
@@ -242,12 +270,22 @@ public class PrestamoService {
     }
 
     // =========================================
-    // REGISTRAR NOVEDAD
+    // REGISTRAR NOVEDAD - HU-14
     // =========================================
 
     @Transactional
     public Novedad registrarNovedad(
             RegistrarNovedadRequest datos) {
+
+        if (datos == null
+                || datos.tipoNovedad() == null
+                || datos.tipoNovedad().isBlank()
+                || datos.descripcion() == null
+                || datos.descripcion().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "El tipo y la descripción de la novedad son obligatorios.");
+        }
 
         Prestamo prestamo = prestamoRepository
                 .findById(datos.idPrestamo())
@@ -303,7 +341,7 @@ public class PrestamoService {
     }
 
     // =========================================
-    // LISTAR PRÉSTAMOS ACTIVOS
+    // LISTAR PRÉSTAMOS ACTIVOS - HU-16
     // =========================================
 
     public List<Prestamo> listarActivos() {
@@ -313,7 +351,7 @@ public class PrestamoService {
     }
 
     // =========================================
-    // LISTAR HISTORIAL
+    // LISTAR HISTORIAL - HU-16
     // =========================================
 
     public List<Prestamo> listarHistorial() {
@@ -322,7 +360,7 @@ public class PrestamoService {
     }
 
     // =========================================
-    // LISTAR PRÉSTAMOS VENCIDOS
+    // LISTAR PRÉSTAMOS VENCIDOS - HU-16
     // =========================================
 
     public List<Prestamo> listarVencidos() {

@@ -1,4 +1,3 @@
-
 package com.uniajc.sistemaprestamos.service;
 
 import java.time.LocalDateTime;
@@ -7,7 +6,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.uniajc.sistemaprestamos.dto.RegistrarPrestamoRequest;
 import com.uniajc.sistemaprestamos.entity.DecisionSolicitud;
 import com.uniajc.sistemaprestamos.entity.Solicitud;
 import com.uniajc.sistemaprestamos.repository.DecisionSolicitudRepository;
@@ -18,22 +16,16 @@ public class DecisionSolicitudService {
 
     private final DecisionSolicitudRepository decisionRepository;
     private final SolicitudRepository solicitudRepository;
-    private final PrestamoService prestamoService;
 
     public DecisionSolicitudService(
             DecisionSolicitudRepository decisionRepository,
-            SolicitudRepository solicitudRepository,
-            PrestamoService prestamoService) {
+            SolicitudRepository solicitudRepository) {
 
         this.decisionRepository = decisionRepository;
         this.solicitudRepository = solicitudRepository;
-        this.prestamoService = prestamoService;
     }
 
-    // =========================================
-    // APROBAR O RECHAZAR UNA SOLICITUD
-    // =========================================
-
+    // Aprobar o rechazar una solicitud
     @Transactional
     public DecisionSolicitud registrarDecision(
             Long idSolicitud,
@@ -42,16 +34,16 @@ public class DecisionSolicitudService {
             String observacion) {
 
         Solicitud solicitud = solicitudRepository.findById(idSolicitud)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "La solicitud no existe."));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "La solicitud no existe."));
 
+        // Verificar que la solicitud esté pendiente
         if (!"PENDIENTE".equalsIgnoreCase(solicitud.getEstado())) {
-
             throw new IllegalArgumentException(
                     "La solicitud ya fue procesada.");
         }
 
+        // Validar la decisión
         if (!"APROBADA".equalsIgnoreCase(decision)
                 && !"RECHAZADA".equalsIgnoreCase(decision)) {
 
@@ -59,6 +51,7 @@ public class DecisionSolicitudService {
                     "La decisión debe ser APROBADA o RECHAZADA.");
         }
 
+        // Crear el registro de la decisión
         DecisionSolicitud nuevaDecision = new DecisionSolicitud();
 
         nuevaDecision.setIdSolicitud(idSolicitud);
@@ -67,33 +60,27 @@ public class DecisionSolicitudService {
         nuevaDecision.setObservacion(observacion);
         nuevaDecision.setFechaDecision(LocalDateTime.now());
 
+        // Actualizar el estado de la solicitud
         solicitud.setEstado(decision);
 
         solicitudRepository.save(solicitud);
 
-        // Si la solicitud fue aprobada, crear el préstamo automáticamente
-        if ("APROBADA".equalsIgnoreCase(decision)) {
+        // Guardar la decisión
+        DecisionSolicitud decisionGuardada =
+                decisionRepository.save(nuevaDecision);
 
-            RegistrarPrestamoRequest datosPrestamo =
-                    new RegistrarPrestamoRequest(
-                            solicitud.getIdSolicitud(),
-                            solicitud.getIdEquipo(),
-                            solicitud.getFechaInicio(),
-                            solicitud.getFechaFin(),
-                            "Préstamo generado automáticamente al aprobar la solicitud."
-                    );
+        /*
+         * IMPORTANTE:
+         * Aprobar una solicitud NO crea el préstamo.
+         * El préstamo se crea posteriormente cuando el gestor
+         * registra la entrega física del equipo desde el módulo
+         * de préstamos.
+         */
 
-            prestamoService.registrarEntrega(datosPrestamo);
-        }
-
-        // Guardar la decisión del responsable
-        return decisionRepository.save(nuevaDecision);
+        return decisionGuardada;
     }
 
-    // =========================================
-    // CONSULTAR DECISIONES DE UNA SOLICITUD
-    // =========================================
-
+    // Consultar decisiones de una solicitud
     public List<DecisionSolicitud> consultarDecisiones(
             Long idSolicitud) {
 
