@@ -1,22 +1,42 @@
+
 package com.uniajc.sistemaprestamos.controller;
 
 import java.util.List;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.uniajc.sistemaprestamos.entity.Equipo;
+import com.uniajc.sistemaprestamos.entity.Auditoria;
 import com.uniajc.sistemaprestamos.service.EquipoService;
+import com.uniajc.sistemaprestamos.service.AuditoriaService;
 
 @RestController
 @RequestMapping("/api/equipos")
 public class EquipoController {
 
     private final EquipoService equipoService;
+    private final AuditoriaService auditoriaService;
 
-    public EquipoController(EquipoService equipoService) {
+    public EquipoController(
+            EquipoService equipoService,
+            AuditoriaService auditoriaService) {
+
         this.equipoService = equipoService;
+        this.auditoriaService = auditoriaService;
+    }
+
+    private Long obtenerIdUsuario(HttpSession session) {
+        Integer idUsuario = (Integer) session.getAttribute("idUsuario");
+
+        if (idUsuario == null) {
+            return null;
+        }
+
+        return idUsuario.longValue();
     }
 
     @GetMapping
@@ -36,7 +56,9 @@ public class EquipoController {
     }
 
     @PostMapping
-    public ResponseEntity<?> registrarEquipo(@RequestBody Equipo equipo) {
+    public ResponseEntity<?> registrarEquipo(
+            @RequestBody Equipo equipo,
+            HttpSession session) {
 
         String error = equipoService.validarDatos(equipo);
 
@@ -51,13 +73,21 @@ public class EquipoController {
 
         Equipo nuevo = equipoService.guardarEquipo(equipo);
 
+        auditoriaService.registrarAccion(
+                obtenerIdUsuario(session),
+                "REGISTRO_EQUIPO",
+                "Se registro el equipo " + nuevo.getCodigo()
+                        + " - " + nuevo.getNombre()
+        );
+
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizarEquipo(
             @PathVariable Long id,
-            @RequestBody Equipo equipo) {
+            @RequestBody Equipo equipo,
+            HttpSession session) {
 
         Equipo existente = equipoService.buscarEquipo(id);
 
@@ -76,9 +106,21 @@ public class EquipoController {
                     .body("Ya existe otro equipo registrado con ese codigo.");
         }
 
+        String estadoAnterior = existente.getEstado();
+
         equipo.setIdEquipo(id);
 
-        return ResponseEntity.ok(equipoService.guardarEquipo(equipo));
+        Equipo actualizado = equipoService.guardarEquipo(equipo);
+
+        auditoriaService.registrarAccion(
+                obtenerIdUsuario(session),
+                "EDICION_EQUIPO",
+                "Se edito el equipo " + actualizado.getCodigo()
+                        + ". Estado anterior: " + estadoAnterior
+                        + ". Estado actual: " + actualizado.getEstado()
+        );
+
+        return ResponseEntity.ok(actualizado);
     }
 
     @GetMapping("/categoria/{idCategoria}")
@@ -110,14 +152,28 @@ public class EquipoController {
     }
 
     @PatchMapping("/{id}/inactivar")
-    public ResponseEntity<?> inactivarEquipo(@PathVariable Long id) {
+    public ResponseEntity<?> inactivarEquipo(
+            @PathVariable Long id,
+            HttpSession session) {
 
         try {
-            Equipo equipo = equipoService.inactivarEquipo(id);
+            Equipo equipoAnterior = equipoService.buscarEquipo(id);
 
-            if (equipo == null) {
+            if (equipoAnterior == null) {
                 return ResponseEntity.notFound().build();
             }
+
+            String estadoAnterior = equipoAnterior.getEstado();
+
+            Equipo equipo = equipoService.inactivarEquipo(id);
+
+            auditoriaService.registrarAccion(
+                    obtenerIdUsuario(session),
+                    "INACTIVACION_EQUIPO",
+                    "Se inactivo el equipo " + equipo.getCodigo()
+                            + ". Estado anterior: " + estadoAnterior
+                            + ". Estado actual: " + equipo.getEstado()
+            );
 
             return ResponseEntity.ok(equipo);
 
@@ -135,5 +191,10 @@ public class EquipoController {
         }
 
         return ResponseEntity.ok(equipoService.puedePrestarse(id));
+    }
+
+    @GetMapping("/auditoria")
+    public ResponseEntity<List<Auditoria>> listarAuditorias() {
+        return ResponseEntity.ok(auditoriaService.listarAuditorias());
     }
 }
