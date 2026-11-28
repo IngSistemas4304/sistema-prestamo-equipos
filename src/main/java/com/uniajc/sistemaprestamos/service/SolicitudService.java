@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.uniajc.sistemaprestamos.entity.Equipo;
 import com.uniajc.sistemaprestamos.entity.Solicitud;
@@ -24,50 +25,62 @@ public class SolicitudService {
         this.equipoRepository = equipoRepository;
     }
 
-    // Registrar una solicitud
+    // HU-05 y HU-06: Registrar una solicitud
+    @Transactional
     public Solicitud registrarSolicitud(Solicitud solicitud) {
 
+        // Validar fechas
         if (solicitud.getFechaInicio() == null ||
             solicitud.getFechaFin() == null) {
+
             throw new IllegalArgumentException(
                     "Las fechas son obligatorias");
         }
 
         if (solicitud.getFechaInicio().isBefore(LocalDate.now())) {
+
             throw new IllegalArgumentException(
                     "La fecha de inicio no puede ser anterior a hoy");
         }
 
         if (!solicitud.getFechaFin().isAfter(
                 solicitud.getFechaInicio())) {
+
             throw new IllegalArgumentException(
                     "La fecha de devolución debe ser posterior a la fecha de inicio");
         }
 
+        // Validar usuario y equipo
         if (solicitud.getIdUsuario() == null ||
             solicitud.getIdEquipo() == null) {
+
             throw new IllegalArgumentException(
                     "Debe indicar el usuario y el equipo");
         }
 
+        // Validar motivo
         if (solicitud.getMotivo() == null ||
             solicitud.getMotivo().isBlank()) {
+
             throw new IllegalArgumentException(
                     "Debe escribir el motivo de la solicitud");
         }
 
         // Verificar que el equipo exista
-        Equipo equipo = equipoRepository.findById(solicitud.getIdEquipo())
+        Equipo equipo = equipoRepository.findById(
+                solicitud.getIdEquipo())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El equipo seleccionado no existe"));
 
-        // Verificar que el equipo esté disponible
-        if (!"DISPONIBLE".equalsIgnoreCase(equipo.getEstado())) {
+        // Verificar disponibilidad
+        if (!"DISPONIBLE".equalsIgnoreCase(
+                equipo.getEstado())) {
+
             throw new IllegalArgumentException(
                     "El equipo no está disponible para solicitudes");
         }
 
-        // Verificar solicitudes con fechas cruzadas
+        // Verificar cruce de fechas con otras solicitudes
         boolean existeCruce = solicitudRepository
                 .existsByIdEquipoAndEstadoInAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqual(
                         solicitud.getIdEquipo(),
@@ -77,44 +90,60 @@ public class SolicitudService {
                 );
 
         if (existeCruce) {
+
             throw new IllegalArgumentException(
                     "El equipo ya tiene una solicitud para esas fechas");
         }
 
+        // Registrar solicitud
         solicitud.setFechaSolicitud(LocalDate.now());
         solicitud.setEstado("PENDIENTE");
 
         return solicitudRepository.save(solicitud);
     }
 
-    // Consultar todas las solicitudes
+    // HU-08: Consultar todas las solicitudes
     public List<Solicitud> listarSolicitudes() {
+
         return solicitudRepository.findAll();
     }
 
-    // Consultar solicitudes de un usuario
+    // HU-08: Consultar solicitudes de un usuario
     public List<Solicitud> consultarPorUsuario(Integer idUsuario) {
+
         return solicitudRepository.findByIdUsuario(idUsuario);
     }
 
-    // Consultar solicitudes pendientes
+    // HU-09: Consultar solicitudes pendientes
     public List<Solicitud> consultarPendientes() {
-        return solicitudRepository.findByEstado("PENDIENTE");
+
+        return solicitudRepository.findByEstadoIgnoreCase(
+                "PENDIENTE");
     }
 
-    // Cancelar una solicitud pendiente
-    public Solicitud cancelarSolicitud(Long idSolicitud, Integer idUsuario) {
+    // HU-07: Cancelar una solicitud pendiente
+    @Transactional
+    public Solicitud cancelarSolicitud(
+            Long idSolicitud,
+            Integer idUsuario) {
 
-        Solicitud solicitud = solicitudRepository.findById(idSolicitud)
+        Solicitud solicitud = solicitudRepository.findById(
+                idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La solicitud no existe"));
 
-        if (!solicitud.getIdUsuario().equals(idUsuario)) {
+        // Verificar que sea del usuario que solicita cancelar
+        if (idUsuario == null ||
+            !solicitud.getIdUsuario().equals(idUsuario)) {
+
             throw new IllegalArgumentException(
                     "No puedes cancelar una solicitud de otro usuario");
         }
 
-        if (!"PENDIENTE".equals(solicitud.getEstado())) {
+        // Solo se pueden cancelar solicitudes pendientes
+        if (!"PENDIENTE".equalsIgnoreCase(
+                solicitud.getEstado())) {
+
             throw new IllegalArgumentException(
                     "Solo puedes cancelar solicitudes pendientes");
         }
