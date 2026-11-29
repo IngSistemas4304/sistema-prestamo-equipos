@@ -1,0 +1,418 @@
+```html
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis solicitudes</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 30px 15px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #17365d;
+            margin: 0 0 8px;
+        }
+
+        .descripcion {
+            color: #667085;
+            margin: 0;
+        }
+
+        .usuario {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #555;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .primario {
+            background: #17365d;
+            color: white;
+        }
+
+        .secundario {
+            background: white;
+            color: #17365d;
+            border: 1px solid #d5dce7;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 7px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .exito {
+            background: #e0f4e8;
+            color: #17663a;
+        }
+
+        .error {
+            background: #fde8e8;
+            color: #a12626;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #0000000c;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            color: #17365d;
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #f0f3f8;
+            color: #34445c;
+            font-size: 13px;
+            text-align: left;
+            padding: 14px 12px;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #fafbfd;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #edf0f4;
+            color: #475467;
+        }
+
+        .estado-pendiente {
+            background: #fff1cc;
+            color: #946200;
+        }
+
+        .estado-aprobada {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-rechazada {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .estado-cancelada {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .cancelar {
+            background: #c0392b;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cancelar:hover {
+            background: #a93226;
+        }
+
+        .historial {
+            background: #f8fafc;
+        }
+
+        .historial-contenido {
+            padding: 15px;
+            background: #f8fafc;
+        }
+
+        .historial-contenido table {
+            min-width: 550px;
+        }
+
+        .historial-contenido th {
+            background: #e8edf5;
+        }
+
+        .ver-historial {
+            color: #245a91;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 7px 0;
+        }
+
+        .sin-historial,
+        .sin-solicitudes {
+            text-align: center;
+            color: #667085;
+            padding: 25px;
+        }
+
+        .pie {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 10px;
+            }
+
+            .encabezado {
+                align-items: flex-start;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .usuario {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="encabezado">
+        <div>
+            <h1>Mis solicitudes</h1>
+            <p class="descripcion">
+                Consulta el estado de tus solicitudes de préstamo.
+            </p>
+        </div>
+
+        <div class="usuario">
+            Usuario:
+            <strong th:text="${session.nombreUsuario}"></strong>
+            <br>
+            Rol:
+            <strong th:text="${session.rolUsuario}"></strong>
+        </div>
+    </div>
+
+    <div th:if="${mensaje}" class="mensaje exito"
+         th:text="${mensaje}"></div>
+
+    <div th:if="${error}" class="mensaje error"
+         th:text="${error}"></div>
+
+    <div class="panel">
+        <h2>Listado de solicitudes</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>N.º</th>
+                        <th>Equipo</th>
+                        <th>Inicio</th>
+                        <th>Devolución</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <th:block th:each="solicitud : ${solicitudes}">
+
+                        <tr>
+                            <td th:text="${solicitud.idSolicitud}"></td>
+
+                            <td th:text="${solicitud.idEquipo}"></td>
+
+                            <td th:text="${solicitud.fechaInicio}"></td>
+
+                            <td th:text="${solicitud.fechaFin}"></td>
+
+                            <td th:text="${solicitud.motivo}"></td>
+
+                            <td>
+                                <span class="estado"
+                                      th:classappend="${solicitud.estado == 'PENDIENTE' ? ' estado-pendiente' :
+                                      solicitud.estado == 'APROBADA' ? ' estado-aprobada' :
+                                      solicitud.estado == 'RECHAZADA' ? ' estado-rechazada' :
+                                      solicitud.estado == 'CANCELADA' ? ' estado-cancelada' : ''}"
+                                      th:text="${solicitud.estado}">
+                                </span>
+                            </td>
+
+                            <td>
+                                <form th:if="${session.rolUsuario == 'SOLICITANTE'
+                                              and solicitud.estado == 'PENDIENTE'}"
+                                      th:action="@{/solicitudes/cancelar}"
+                                      method="post"
+                                      onsubmit="return confirm('¿Estás seguro de cancelar esta solicitud?');">
+
+                                    <input type="hidden"
+                                           name="idSolicitud"
+                                           th:value="${solicitud.idSolicitud}">
+
+                                    <button type="submit" class="cancelar">
+                                        Cancelar
+                                    </button>
+                                </form>
+
+                                <span th:if="${solicitud.estado != 'PENDIENTE'}">
+                                    -
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr class="historial">
+                            <td colspan="7">
+
+                                <details>
+                                    <summary class="ver-historial">
+                                        Consultar historial de decisiones
+                                    </summary>
+
+                                    <div class="historial-contenido">
+
+                                        <div th:if="${#lists.isEmpty(historial[solicitud.idSolicitud])}"
+                                             class="sin-historial">
+                                            Esta solicitud todavía no tiene decisiones registradas.
+                                        </div>
+
+                                        <div class="tabla-contenedor"
+                                             th:unless="${#lists.isEmpty(historial[solicitud.idSolicitud])}">
+
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Decisión</th>
+                                                        <th>Responsable</th>
+                                                        <th>Observación</th>
+                                                        <th>Fecha</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr th:each="decision : ${historial[solicitud.idSolicitud]}">
+
+                                                        <td th:text="${decision.decision}"></td>
+
+                                                        <td th:text="${decision.idResponsable}"></td>
+
+                                                        <td th:text="${decision.observacion != null and !decision.observacion.isBlank()
+                                                                      ? decision.observacion
+                                                                      : 'Sin observaciones'}">
+                                                        </td>
+
+                                                        <td th:text="${decision.fechaDecision}"></td>
+
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </details>
+
+                            </td>
+                        </tr>
+
+                    </th:block>
+
+                    <tr th:if="${#lists.isEmpty(solicitudes)}">
+                        <td colspan="7" class="sin-solicitudes">
+                            No tienes solicitudes registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="pie">
+
+        <a th:if="${session.rolUsuario == 'SOLICITANTE'}"
+           href="/solicitudes/nueva"
+           class="boton primario">
+            + Nueva solicitud
+        </a>
+
+        <a href="/menu-usuario" class="boton secundario">
+            Volver al menú
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+```
