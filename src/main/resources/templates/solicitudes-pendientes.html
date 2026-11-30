@@ -6,117 +6,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitudes pendientes</title>
 
-    <link rel="stylesheet" th:href="@{estilo.css}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-<div class="contenedor">
+    <header class="app-header">
+        <div>
+            <h2>Gestión de préstamos</h2>
+            <p>Administración de solicitudes de equipos</p>
+        </div>
+    </header>
 
-    <h1>Solicitudes pendientes</h1>
+    <main class="app-content">
 
-    <p class="usuario">
-        Usuario:
-        <strong th:text="${session.nombreUsuario}">Usuario</strong>
-        |
-        Rol:
-        <strong th:text="${session.rolUsuario}">ROL</strong>
-    </p>
+        <div class="contenedor">
 
-    <p>Revisa las solicitudes realizadas por los usuarios.</p>
+            <div class="panel">
 
-    <p th:if="${mensaje}"
-       class="alerta exito"
-       th:text="${mensaje}">
-    </p>
+                <h1>SOLICITUDES PENDIENTES</h1>
 
-    <p th:if="${error}"
-       class="alerta error"
-       th:text="${error}">
-    </p>
+                <p class="informacion">
+                    Revisa las solicitudes realizadas por los usuarios y registra tu decisión.
+                </p>
 
-    <table>
+                <div class="informacion">
+					<p>
+					    Usuario:
+					    <strong th:text="${session.nombreUsuario}">Usuario</strong>
+					</p>
 
-        <thead>
-            <tr>
-                <th>N.º solicitud</th>
-                <th>Usuario</th>
-                <th>Equipo</th>
-                <th>Fecha inicio</th>
-                <th>Fecha devolución</th>
-                <th>Motivo</th>
-                <th>Observación y decisión</th>
-            </tr>
-        </thead>
+					<p>
+					    Rol:
+					    <strong th:text="${session.rolUsuario}">ROL</strong>
+					</p>
+					
+				</div>
 
-        <tbody>
+                <p th:if="${mensaje}"
+                   class="success"
+                   th:text="${mensaje}">
+                </p>
 
-            <tr th:each="solicitud : ${solicitudes}">
+                <p th:if="${error}"
+                   class="error"
+                   th:text="${error}">
+                </p>
 
-                <td th:text="${solicitud.idSolicitud}"></td>
+                <div class="table-container">
 
-                <td th:text="${solicitud.idUsuario}"></td>
+                    <table>
 
-                <td th:text="${solicitud.idEquipo}"></td>
+                        <thead>
+                            <tr>
+                                <th>N.º solicitud</th>
+                                <th>Usuario</th>
+                                <th>Equipo</th>
+                                <th>Fecha inicio</th>
+                                <th>Fecha devolución</th>
+                                <th>Motivo</th>
+                                <th>Observación y decisión</th>
+                            </tr>
+                        </thead>
 
-                <td th:text="${solicitud.fechaInicio}"></td>
+                        <tbody>
 
-                <td th:text="${solicitud.fechaFin}"></td>
+                            <tr th:each="solicitud : ${solicitudes}">
 
-                <td th:text="${solicitud.motivo}"></td>
+                                <td th:text="${solicitud.idSolicitud}"></td>
 
-                <td>
+                                <td th:text="${solicitud.idUsuario}"></td>
 
-                    <!-- Solo ADMIN y ENCARGADO pueden decidir -->
-                    <div th:if="${session.rolUsuario == 'ADMIN'
-                                  or session.rolUsuario == 'ENCARGADO'}">
+                                <td th:text="${solicitud.idEquipo}"></td>
 
-                        <form th:action="@{/decisiones/{idSolicitud}(idSolicitud=${solicitud.idSolicitud})}"
-                              method="post">
+                                <td th:text="${solicitud.fechaInicio}"></td>
 
-                            <textarea name="observacion"
-                                      maxlength="500"
-                                      placeholder="Escribe una observación (opcional)"></textarea>
+                                <td th:text="${solicitud.fechaFin}"></td>
 
-                            <button type="submit"
-                                    name="decision"
-                                    value="APROBADA"
-                                    class="aprobar">
-                                Aprobar
-                            </button>
+                                <td th:text="${solicitud.motivo}"></td>
 
-                            <button type="submit"
-                                    name="decision"
-                                    value="RECHAZADA"
-                                    class="rechazar">
-                                Rechazar
-                            </button>
+                                <td>
 
-                        </form>
+                                    <!-- Solo ADMIN y ENCARGADO pueden decidir -->
+                                    <div th:if="${session.rolUsuario == 'ADMIN'
+                                                 or session.rolUsuario == 'ENCARGADO'}">
 
-                    </div>
+                                        <form th:action="@{/decisiones/{idSolicitud}(idSolicitud=${solicitud.idSolicitud})}"
+                                              method="post">
 
-                </td>
+                                            <textarea name="observacion"
+                                                      maxlength="500"
+                                                      placeholder="Escribe una observación (opcional)"></textarea>
 
-            </tr>
+                                            <div class="acciones-decision">
 
-            <tr th:if="${#lists.isEmpty(solicitudes)}">
+                                                <button type="submit"
+                                                        name="decision"
+                                                        value="APROBADA"
+                                                        class="btn btn-aprobar">
+                                                    Aprobar
+                                                </button>
 
-                <td colspan="7" class="mensaje">
-                    No hay solicitudes pendientes.
-                </td>
+                                                <button type="submit"
+                                                        name="decision"
+                                                        value="RECHAZADA"
+                                                        class="btn btn-rechazar">
+                                                    Rechazar
+                                                </button>
 
-            </tr>
+                                            </div>
 
-        </tbody>
+                                        </form>
 
-    </table>
+                                    </div>
 
-    <a th:href="@{/}" class="volver">
-        Volver al menú principal
-    </a>
+                                </td>
 
-</div>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(solicitudes)}">
+
+                                <td colspan="7" class="sin-solicitudes">
+                                    No hay solicitudes pendientes.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <a th:href="@{/}" class="btn btn-secondary">
+                        Volver al menú principal
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
 
 </body>
 </html>

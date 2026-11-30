@@ -1,52 +1,86 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar usuario</title>
 
-  <link rel="stylesheet" th:href="@{estilo.css}">
+    <!-- CSS global -->
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-    <div class="contenedor">
+    <header class="app-header">
+        <h1>Sistema de Préstamo de Equipos</h1>
+        <p>Administración de usuarios</p>
+    </header>
 
-        <h1>EDITAR USUARIO</h1>
+    <div class="app-layout">
 
-        <p class="mensaje" th:if="${mensaje}" th:text="${mensaje}"></p>
-        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <main class="app-content">
 
-        <form th:action="@{/usuarios/actualizar}" method="post">
+            <div class="contenedor">
 
-            <input type="hidden" name="idUsuario"
-                   th:value="${usuario.idUsuario}">
+                <h2>Editar usuario</h2>
 
-            <label>Nombre completo:</label>
-            <input type="text" name="nombre"
-                   th:value="${usuario.nombre}" required>
+                <!-- Mensajes -->
+                <p class="success"
+                   th:if="${mensaje}"
+                   th:text="${mensaje}">
+                </p>
 
-            <label>Correo electrónico:</label>
-            <input type="email" name="email"
-                   th:value="${usuario.email}" required>
+                <p class="error"
+                   th:if="${error}"
+                   th:text="${error}">
+                </p>
 
-            <label>Rol:</label>
-            <select name="idRol" required>
-                <option th:each="rol : ${roles}"
-                        th:value="${rol.idRol}"
-                        th:text="${rol.nombre}"
-                        th:selected="${rol.idRol == usuario.rol.idRol}">
-                </option>
-            </select>
+                <!-- Formulario -->
+                <form th:action="@{/usuarios/actualizar}" method="post">
 
-            <button type="submit">GUARDAR CAMBIOS</button>
+                    <input type="hidden"
+                           name="idUsuario"
+                           th:value="${usuario.idUsuario}">
 
-        </form>
+                    <label>Nombre completo:</label>
+                    <input type="text"
+                           name="nombre"
+                           th:value="${usuario.nombre}"
+                           required>
 
-        <a class="volver" th:href="@{/usuarios}">
-            VOLVER AL LISTADO
-        </a>
+                    <label>Correo electrónico:</label>
+                    <input type="email"
+                           name="email"
+                           th:value="${usuario.email}"
+                           required>
+
+                    <label>Rol:</label>
+                    <select name="idRol" required>
+
+                        <option th:each="rol : ${roles}"
+                                th:value="${rol.idRol}"
+                                th:text="${rol.nombre}"
+                                th:selected="${rol.idRol == usuario.rol.idRol}">
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="btn">
+                        GUARDAR CAMBIOS
+                    </button>
+
+                </form>
+
+                <br>
+
+                <a class="btn gray" th:href="@{/usuarios}">
+                    VOLVER AL LISTADO
+                </a>
+
+            </div>
+
+        </main>
 
     </div>
 

@@ -1,61 +1,91 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar equipo</title>
 
-     <link rel="stylesheet" th:href="@{estilo.css}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-    <div class="contenedor">
+    <header class="app-header">
+        <div>
+            <h2>Gestión de equipos</h2>
+            <p>Registro de equipos tecnológicos</p>
+        </div>
+    </header>
 
-        <h1>REGISTRAR EQUIPO</h1>
+    <main class="app-content">
+        <div class="contenedor">
 
-        <p>Complete los datos para agregar un equipo al inventario.</p>
+            <div class="panel">
+                <h1>REGISTRAR EQUIPO</h1>
+                <p>Complete los datos para agregar un equipo al inventario.</p>
 
-        <form id="formularioEquipo">
+                <form id="formularioEquipo">
 
-            <label for="codigo">Código:</label>
-            <input type="text" id="codigo" required>
+                    <div class="form-grid">
 
-            <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre" required>
+                        <div>
+                            <label for="codigo">Código:</label>
+                            <input type="text" id="codigo" required>
+                        </div>
 
-            <label for="categoria">Categoría:</label>
-            <select id="categoria" required>
-                <option value="">Seleccione una categoría</option>
-            </select>
+                        <div>
+                            <label for="nombre">Nombre:</label>
+                            <input type="text" id="nombre" required>
+                        </div>
 
-            <label for="descripcion">Descripción:</label>
-            <textarea id="descripcion" required></textarea>
+                        <div>
+                            <label for="categoria">Categoría:</label>
+                            <select id="categoria" required>
+                                <option value="">Seleccione una categoría</option>
+                            </select>
+                        </div>
 
-            <label for="caracteristicas">Características:</label>
-            <textarea id="caracteristicas" required></textarea>
+                        <div>
+                            <label for="estado">Estado:</label>
+                            <select id="estado" required>
+                                <option value="DISPONIBLE">Disponible</option>
+                                <option value="RESERVADO">Reservado</option>
+                                <option value="PRESTADO">Prestado</option>
+                                <option value="MANTENIMIENTO">Mantenimiento</option>
+                                <option value="INACTIVO">Inactivo</option>
+                            </select>
+                        </div>
 
-            <label for="estado">Estado:</label>
-            <select id="estado" required>
-                <option value="DISPONIBLE">Disponible</option>
-                <option value="RESERVADO">Reservado</option>
-                <option value="PRESTADO">Prestado</option>
-                <option value="MANTENIMIENTO">Mantenimiento</option>
-                <option value="INACTIVO">Inactivo</option>
-            </select>
+                        <div>
+                            <label for="descripcion">Descripción:</label>
+                            <textarea id="descripcion" required></textarea>
+                        </div>
 
-            <button type="submit" id="botonRegistrar">
-                Registrar equipo
-            </button>
+                        <div>
+                            <label for="caracteristicas">Características:</label>
+                            <textarea id="caracteristicas" required></textarea>
+                        </div>
 
-        </form>
+                    </div>
 
-        <p id="mensaje"></p>
+                    <div class="acciones-formulario">
+                        <button type="submit" id="botonRegistrar" class="btn">
+                            Registrar equipo
+                        </button>
 
-        <a class="volver" href="/equipos">Volver al inventario</a>
+                        <a class="btn btn-secondary" th:href="@{/equipos}">
+                            Volver al inventario
+                        </a>
+                    </div>
 
-    </div>
+                </form>
+
+                <p id="mensaje"></p>
+
+            </div>
+        </div>
+    </main>
 
     <script>
 
@@ -88,14 +118,12 @@
 
                         select.appendChild(opcion);
                     }
-
                 });
 
             } catch (error) {
 
                 mensaje.textContent = error.message;
                 mensaje.className = "error";
-
             }
         }
 
@@ -104,27 +132,37 @@
             evento.preventDefault();
 
             const equipo = {
+
                 codigo: document.getElementById("codigo").value.trim(),
+
                 nombre: document.getElementById("nombre").value.trim(),
+
                 descripcion: document.getElementById("descripcion").value.trim(),
+
                 caracteristicas: document.getElementById("caracteristicas").value.trim(),
+
                 estado: document.getElementById("estado").value,
+
                 categoria: {
                     idCategoria: Number(document.getElementById("categoria").value)
                 }
             };
 
             boton.disabled = true;
+
             mensaje.textContent = "Registrando equipo...";
             mensaje.className = "";
 
             try {
 
                 const respuesta = await fetch("/api/equipos", {
+
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify(equipo)
                 });
 
@@ -136,7 +174,7 @@
                 }
 
                 mensaje.textContent = "Equipo registrado correctamente.";
-                mensaje.className = "exito";
+                mensaje.className = "success";
 
                 formulario.reset();
 
@@ -148,9 +186,7 @@
             } finally {
 
                 boton.disabled = false;
-
             }
-
         });
 
         cargarCategorias();

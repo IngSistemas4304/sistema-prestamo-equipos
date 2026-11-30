@@ -6,58 +6,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitar equipo</title>
 
-     <link rel="stylesheet" th:href="@{estilo.css}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-    <div class="contenedor">
+    <header class="app-header">
+        <div>
+            <h2>Gestión de equipos</h2>
+            <p>Sistema de préstamo de equipos tecnológicos</p>
+        </div>
+    </header>
 
-        <h1>SOLICITUD DE EQUIPOS</h1>
+    <main class="app-content">
+        <div class="contenedor">
 
-        <p>Completa los siguientes datos para solicitar un equipo tecnológico.</p>
+            <div class="panel">
 
-        <form th:action="@{/solicitudes/crear}" method="post"
-              onsubmit="return validarFechas()">
+                <h1>SOLICITUD DE EQUIPOS</h1>
 
-            <label>Identificación del usuario:</label>
-            <input type="number" name="idUsuario" min="1" required>
+                <p>Completa los siguientes datos para solicitar un equipo tecnológico.</p>
 
-            <label>Seleccionar equipo:</label>
+                <form th:action="@{/solicitudes/crear}"
+                      method="post"
+                      onsubmit="return validarFechas()">
 
-            <select name="idEquipo" required>
-                <option value="">Seleccione un equipo</option>
+                    <div class="form-grid">
 
-                <option th:each="equipo : ${equipos}"
-                        th:value="${equipo.idEquipo}"
-                        th:text="${equipo.nombre}">
-                </option>
-            </select>
+                        <div>
+                            <label for="idUsuario">Identificación del usuario:</label>
+                            <input type="number"
+                                   id="idUsuario"
+                                   name="idUsuario"
+                                   min="1"
+                                   required>
+                        </div>
 
-            <label>Fecha de inicio:</label>
-            <input type="date" id="fechaInicio"
-                   name="fechaInicio" required>
+                        <div>
+                            <label for="idEquipo">Seleccionar equipo:</label>
+                            <select id="idEquipo" name="idEquipo" required>
 
-            <label>Fecha de devolución:</label>
-            <input type="date" id="fechaFin"
-                   name="fechaFin" required>
+                                <option value="">Seleccione un equipo</option>
 
-            <label>Motivo de la solicitud:</label>
-            <textarea name="motivo" rows="4"
-                      maxlength="500" required></textarea>
+                                <option th:each="equipo : ${equipos}"
+                                        th:value="${equipo.idEquipo}"
+                                        th:text="${equipo.nombre}">
+                                </option>
 
-            <button type="submit">ENVIAR SOLICITUD</button>
+                            </select>
+                        </div>
 
-        </form>
+                        <div>
+                            <label for="fechaInicio">Fecha de inicio:</label>
+                            <input type="date"
+                                   id="fechaInicio"
+                                   name="fechaInicio"
+                                   required>
+                        </div>
 
-        <a class="volver" th:href="@{/menu-usuario}">
-            VOLVER AL MENÚ
-        </a>
+                        <div>
+                            <label for="fechaFin">Fecha de devolución:</label>
+                            <input type="date"
+                                   id="fechaFin"
+                                   name="fechaFin"
+                                   required>
+                        </div>
 
-    </div>
+                        <div class="campo-completo">
+                            <label for="motivo">Motivo de la solicitud:</label>
+                            <textarea id="motivo"
+                                      name="motivo"
+                                      rows="4"
+                                      maxlength="500"
+                                      required></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="acciones-formulario">
+
+                        <button type="submit" class="btn">
+                            ENVIAR SOLICITUD
+                        </button>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/menu-usuario}">
+                            VOLVER AL MENÚ
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </main>
 
     <script>
+
         const hoy = new Date();
+
         const fechaHoy = new Date(
             hoy.getTime() - hoy.getTimezoneOffset() * 60000
         ).toISOString().split('T')[0];
@@ -69,23 +118,28 @@
         fin.min = fechaHoy;
 
         inicio.addEventListener("change", function() {
+
             fin.min = inicio.value || fechaHoy;
 
             if (fin.value && fin.value <= inicio.value) {
                 fin.value = "";
             }
+
         });
 
         function validarFechas() {
+
             if (fin.value <= inicio.value) {
+
                 alert("La fecha de devolución debe ser posterior a la fecha de inicio.");
+
                 return false;
             }
 
             return true;
         }
+
     </script>
 
 </body>
 </html>
-

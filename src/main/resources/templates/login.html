@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 
@@ -5,50 +6,364 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Iniciar sesión - Sistema de Préstamo de Equipos</title>
+    <title>Iniciar sesión | Sistema de Préstamos</title>
 
-     <link rel="stylesheet" th:href="@{estilo.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #eaf1f9, #dce8f5);
+        }
+
+        .contenedor-principal {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 560px;
+            display: flex;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 55px rgba(24, 52, 84, 0.15);
+        }
+
+        /* PANEL IZQUIERDO */
+
+        .panel-informativo {
+            width: 50%;
+            background: linear-gradient(145deg, #142c4c, #1d4976);
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+        }
+
+        .marca {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #a9c9ec;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .panel-informativo h1 {
+            font-size: 34px;
+            line-height: 1.25;
+            margin-bottom: 20px;
+        }
+
+        .panel-informativo p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #d3e1f1;
+        }
+
+        .iconos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin: 45px 0 35px;
+        }
+
+        .icono-equipo {
+            width: 85px;
+            height: 85px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.08);
+            border-radius: 18px;
+            font-size: 38px;
+        }
+
+        .mensaje-panel {
+            font-size: 13px !important;
+            color: #adc6e2 !important;
+            text-align: center;
+        }
+
+        /* PANEL DERECHO */
+
+        .panel-login {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px 55px;
+        }
+
+        .encabezado-login {
+            margin-bottom: 35px;
+        }
+
+        .encabezado-login h2 {
+            font-size: 30px;
+            color: #183453;
+            margin-bottom: 10px;
+        }
+
+        .encabezado-login p {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #34465e;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #d8e1ec;
+            border-radius: 10px;
+            padding: 0 14px;
+            margin-bottom: 22px;
+            outline: none;
+            font-size: 14px;
+            background-color: #f9fbfd;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #3478c8;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52,120,200,0.12);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        .campo-clave {
+            position: relative;
+        }
+
+        .campo-clave input {
+            padding-right: 55px;
+        }
+
+        .mostrar-clave {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: #52708f;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .mostrar-clave:hover {
+            color: #1d65b5;
+        }
+
+        button[type="submit"] {
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2466b3, #174b86);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(36,102,179,0.2);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(36,102,179,0.3);
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 12px 15px;
+            background: #fff1f1;
+            color: #b42318;
+            border: 1px solid #ffd6d6;
+            border-radius: 9px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .pie-login {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #9aa8b8;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            body {
+                padding: 15px;
+            }
+
+            .contenedor-principal {
+                flex-direction: column;
+                max-width: 450px;
+            }
+
+            .panel-informativo {
+                width: 100%;
+                padding: 35px 28px;
+            }
+
+            .panel-informativo h1 {
+                font-size: 27px;
+            }
+
+            .iconos {
+                margin: 25px 0;
+            }
+
+            .icono-equipo {
+                width: 65px;
+                height: 65px;
+                font-size: 30px;
+            }
+
+            .panel-login {
+                width: 100%;
+                padding: 38px 28px;
+            }
+
+            .encabezado-login h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="contenedor">
+    <div class="contenedor-principal">
 
-        <h1>Sistema de Préstamo de Equipos</h1>
+        <!-- PANEL INFORMATIVO -->
+        <section class="panel-informativo">
 
-        <p>Ingresa tus datos para continuar.</p>
+            <div class="marca">
+                Plataforma académica
+            </div>
 
-        <form th:action="@{/login}" method="post">
+            <h1>Sistema de Préstamo de Equipos Tecnológicos</h1>
 
-            <label for="idUsuario">ID de usuario</label>
+            <p>
+                Gestiona de forma sencilla el préstamo de equipos tecnológicos
+                de la institución. Accede a tus solicitudes, préstamos y
+                disponibilidad de equipos desde un solo lugar.
+            </p>
 
-            <input
-                type="number"
-                id="idUsuario"
-                name="idUsuario"
-                min="1"
-                placeholder="Ingrese su ID"
-                required>
+            <div class="iconos">
+                <div class="icono-equipo">💻</div>
+                <div class="icono-equipo">📱</div>
+                <div class="icono-equipo">🎧</div>
+            </div>
 
-            <label for="clave">Clave</label>
+            <p class="mensaje-panel">
+                Tecnología, organización y acceso al servicio.
+            </p>
 
-            <input
-                type="password"
-                id="clave"
-                name="clave"
-                placeholder="Ingrese su clave"
-                required>
+        </section>
 
-            <button type="submit">INICIAR SESIÓN</button>
+        <!-- PANEL DE INICIO DE SESIÓN -->
+        <section class="panel-login">
 
-        </form>
+            <div class="encabezado-login">
+                <h2>Bienvenido</h2>
+                <p>Ingresa tus datos para acceder al sistema.</p>
+            </div>
 
-        <p class="error"
-           th:if="${error}"
-           th:text="${error}">
-        </p>
+            <form th:action="@{/login}" method="post">
+
+                <label for="idUsuario">ID de usuario</label>
+
+                <input
+                    type="number"
+                    id="idUsuario"
+                    name="idUsuario"
+                    min="1"
+                    placeholder="Ingresa tu ID de usuario"
+                    required>
+
+                <label for="clave">Contraseña</label>
+
+                <div class="campo-clave">
+                    <input
+                        type="password"
+                        id="clave"
+                        name="clave"
+                        placeholder="Ingresa tu contraseña"
+                        required>
+
+                    <button
+                        type="button"
+                        class="mostrar-clave"
+                        onclick="mostrarClave()">
+                        Mostrar
+                    </button>
+                </div>
+
+                <button type="submit">
+                    INICIAR SESIÓN
+                </button>
+
+            </form>
+
+            <p
+                class="error"
+                th:if="${error}"
+                th:text="${error}">
+            </p>
+
+            <div class="pie-login">
+                Sistema institucional de préstamo de equipos tecnológicos
+            </div>
+
+        </section>
 
     </div>
+
+    <script>
+        function mostrarClave() {
+            const campo = document.getElementById("clave");
+            const boton = document.querySelector(".mostrar-clave");
+
+            if (campo.type === "password") {
+                campo.type = "text";
+                boton.textContent = "Ocultar";
+            } else {
+                campo.type = "password";
+                boton.textContent = "Mostrar";
+            }
+        }
+    </script>
 
 </body>
 </html>

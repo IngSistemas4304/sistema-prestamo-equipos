@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -22,6 +23,7 @@ import com.uniajc.sistemaprestamos.repository.EquipoRepository;
 import com.uniajc.sistemaprestamos.service.SolicitudService;
 import com.uniajc.sistemaprestamos.service.DecisionSolicitudService;
 
+@RequestMapping("/solicitudes")
 @Controller
 public class SolicitudWebController {
 
@@ -58,7 +60,7 @@ public class SolicitudWebController {
     }
 
     // Mostrar formulario para crear solicitudes.
-    @GetMapping("/solicitudes/nueva")
+    @GetMapping("/nueva")
     public String mostrarFormulario(
             HttpSession session,
             Model model) {
@@ -74,7 +76,7 @@ public class SolicitudWebController {
     }
 
     // Consultar únicamente las solicitudes del usuario de la sesión.
-    @GetMapping("/solicitudes/mis-solicitudes")
+    @GetMapping("/mis-solicitudes")
     public String mostrarMisSolicitudes(
             HttpSession session,
             Model model) {
@@ -106,7 +108,7 @@ public class SolicitudWebController {
     }
 
     // Mostrar solicitudes pendientes al administrador o encargado.
-    @GetMapping("/solicitudes/pendientes/vista")
+    @GetMapping("/pendientes/vista")
     public String mostrarSolicitudesPendientes(
             HttpSession session,
             Model model) {
@@ -122,7 +124,7 @@ public class SolicitudWebController {
     }
 
     // Registrar una nueva solicitud.
-    @PostMapping("/solicitudes/crear")
+    @PostMapping("/crear")
     public String crearSolicitud(
             @RequestParam Long idEquipo,
             @RequestParam
@@ -167,7 +169,7 @@ public class SolicitudWebController {
     }
 
     // Cancelar una solicitud propia.
-    @PostMapping("/solicitudes/cancelar")
+    @PostMapping("/cancelar")
     public String cancelarSolicitud(
             @RequestParam Long idSolicitud,
             HttpSession session,

@@ -17,15 +17,34 @@ public class SesionInterceptor implements HandlerInterceptor {
             HttpServletResponse response,
             Object handler) throws Exception {
 
+        String ruta = request.getRequestURI()
+                .substring(request.getContextPath().length());
+
+        // Eliminar parámetros de sesión de la URL
+        int posicionParametro = ruta.indexOf(';');
+
+        if (posicionParametro >= 0) {
+            ruta = ruta.substring(0, posicionParametro);
+        }
+
+        String metodo = request.getMethod();
+
+        // 1. Permitir acceso al login sin iniciar sesión
+        if (ruta.equals("/login")
+                || ruta.equals("/error")
+                || ruta.equals("/favicon.ico")) {
+            return true;
+        }
+
+        // 2. Verificar sesión
         HttpSession session = request.getSession(false);
 
-        // 1. Verificar que el usuario haya iniciado sesión
         if (session == null || session.getAttribute("idUsuario") == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return false;
         }
 
-        // 2. Obtener el rol
+        // 3. Obtener rol
         String rol = (String) session.getAttribute("rolUsuario");
 
         if (rol == null || rol.isBlank()) {
@@ -35,13 +54,7 @@ public class SesionInterceptor implements HandlerInterceptor {
 
         rol = rol.trim().toUpperCase();
 
-        // 3. Obtener ruta y método
-        String ruta = request.getRequestURI()
-                .substring(request.getContextPath().length());
-
-        String metodo = request.getMethod();
-
-        // 4. ADMIN puede acceder a todo
+        // 4. ADMIN
         if (rol.equals("ADMIN")) {
             return true;
         }

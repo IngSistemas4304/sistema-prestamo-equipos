@@ -6,85 +6,131 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventario de equipos</title>
 
-  <link rel="stylesheet" th:href="@{estilo.css}">
+  	<link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
+
 
 <body>
 
-    <div class="contenedor">
+    <header class="app-header">
+        <h1>Sistema de Préstamo de Equipos</h1>
+        <p>Consulta y administración del inventario tecnológico</p>
+    </header>
 
-        <h1>INVENTARIO DE EQUIPOS</h1>
+    <div class="app-layout">
 
-        <p>Consulta y filtra los equipos registrados en el sistema.</p>
+        <aside class="app-sidebar">
+            <a class="nav-link" th:href="@{/}">
+                🏠 Menú principal
+            </a>
 
-        <div class="filtros">
+            <a class="nav-link active" th:href="@{/equipos}">
+                💻 Inventario de equipos
+            </a>
 
-            <input type="text"
-                   id="buscarTexto"
-                   placeholder="Buscar por código, nombre o descripción">
+        </aside>
 
-            <select id="filtroCategoria">
-                <option value="">Todas las categorías</option>
-            </select>
+        <main class="app-content">
 
-            <select id="filtroEstado">
-                <option value="">Todos los estados</option>
-                <option value="DISPONIBLE">Disponible</option>
-                <option value="RESERVADO">Reservado</option>
-                <option value="PRESTADO">Prestado</option>
-                <option value="MANTENIMIENTO">Mantenimiento</option>
-                <option value="INACTIVO">Inactivo</option>
-            </select>
+            <div class="contenedor">
 
-            <button onclick="filtrarEquipos()">Buscar</button>
+                <h2>Inventario de equipos</h2>
 
-            <button class="limpiar" onclick="limpiarFiltros()">
-                Limpiar
-            </button>
+                <p>Consulta y filtra los equipos registrados en el sistema.</p>
 
-        </div>
+                <div class="panel">
 
-        <p id="mensaje"></p>
+                    <h3>Buscar equipos</h3>
 
-        <table>
+                    <div class="form-grid">
 
-            <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th>Categoría</th>
-                    <th>Descripción</th>
-                    <th>Características</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+                        <div>
+                            <label>Buscar por código, nombre o descripción</label>
+                            <input type="text"
+                                   id="buscarTexto"
+                                   placeholder="Escribe lo que deseas buscar">
+                        </div>
 
-            <tbody id="tablaEquipos">
+                        <div>
+                            <label>Categoría</label>
+                            <select id="filtroCategoria">
+                                <option value="">Todas las categorías</option>
+                            </select>
+                        </div>
 
-                <tr>
-                    <td colspan="7" class="mensaje">
-                        Cargando equipos...
-                    </td>
-                </tr>
+                        <div>
+                            <label>Estado</label>
+                            <select id="filtroEstado">
+                                <option value="">Todos los estados</option>
+                                <option value="DISPONIBLE">Disponible</option>
+                                <option value="RESERVADO">Reservado</option>
+                                <option value="PRESTADO">Prestado</option>
+                                <option value="MANTENIMIENTO">Mantenimiento</option>
+                                <option value="INACTIVO">Inactivo</option>
+                            </select>
+                        </div>
 
-            </tbody>
+                    </div>
 
-        </table>
+                    <button type="button" class="btn"
+                            onclick="filtrarEquipos()">
+                        Buscar
+                    </button>
 
-        <div class="acciones">
+                    <button type="button" class="btn gray"
+                            onclick="limpiarFiltros()">
+                        Limpiar filtros
+                    </button>
 
-            <button onclick="cargarEquipos()">
-                Actualizar inventario
-            </button>
+                </div>
 
-            <button class="auditoria" onclick="abrirAuditoria()">
-                Ver historial de auditoría
-            </button>
+                <p id="mensaje" class="help"></p>
 
-        </div>
+                <div class="panel">
 
-        <a class="volver" href="/">Volver al menú principal</a>
+                    <h3>Equipos registrados</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Descripción</th>
+                                    <th>Características</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tablaEquipos">
+                                <tr>
+                                    <td colspan="7" class="mensaje">
+                                        Cargando equipos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="acciones">
+                        <button type="button" class="btn"
+                                onclick="cargarEquipos()">
+                            Actualizar inventario
+                        </button>
+
+                        <button type="button" class="btn gray"
+                                onclick="abrirAuditoria()">
+                            Ver historial de auditoría
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
 
     </div>
 

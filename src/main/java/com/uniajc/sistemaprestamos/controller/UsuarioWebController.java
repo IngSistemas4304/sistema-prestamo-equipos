@@ -87,7 +87,7 @@ public class UsuarioWebController {
                     "rolUsuario",
                     codigoRol);
 
-            return "redirect:/";
+            return "redirect:/menu-usuario";
 
         } catch (IllegalArgumentException e) {
 

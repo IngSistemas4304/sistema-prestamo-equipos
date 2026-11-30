@@ -1,107 +1,225 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Inicio - Sistema de Préstamo de Equipos</title>
-
-  <link rel="stylesheet" th:href="@{estilo.css}">
+    <title>Inicio | Sistema de Préstamo de Equipos</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-    <header>
+<header class="app-header">
+    <h1>Sistema de Préstamo de Equipos</h1>
+    <p>Plataforma de administración y control de equipos</p>
+</header>
 
-        <h1>Sistema de Préstamo de Equipos</h1>
+<div class="container app-layout">
 
-        <p>Bienvenido al sistema de gestión</p>
+    <!-- BARRA LATERAL -->
+    <aside class="app-sidebar">
 
-    </header>
-
-    <main>
-
-        <h2>Menú principal</h2>
-
-        <div class="informacion">
-
-            <p>
-                Bienvenido,
-                <strong th:text="${session.nombreUsuario}">Usuario</strong>
-            </p>
-
-            <p>
-                Rol:
-                <span class="rol"
-                      th:text="${session.rolUsuario}">ROL</span>
-            </p>
-
+        <div class="sidebar-title">
+            <span>MENÚ PRINCIPAL</span>
         </div>
 
-        <!-- OPCIONES DEL ADMINISTRADOR -->
+        <!-- ADMINISTRADOR -->
         <div th:if="${session.rolUsuario == 'ADMIN'}">
 
-            <h3>Administración del sistema</h3>
-
-            <a th:href="@{/menu-usuario}">
-                Gestión de usuarios
+            <a class="nav-link active" th:href="@{/}">
+                🏠 Inicio
             </a>
 
-            <a th:href="@{/equipos}">
-                Inventario de equipos
+            <a class="nav-link" th:href="@{/menu-usuario}">
+                👥 Gestión de usuarios
             </a>
 
-            <a th:href="@{/solicitudes/pendientes/vista}">
-                Consultar solicitudes pendientes
+            <a class="nav-link" th:href="@{/equipos}">
+                💻 Inventario
             </a>
 
-            <a th:href="@{/gestion-prestamos}">
-                Gestión de préstamos y devoluciones
+            <a class="nav-link" th:href="@{/solicitudes/pendientes/vista}">
+                📋 Solicitudes pendientes
+            </a>
+
+            <a class="nav-link" th:href="@{/gestion-prestamos}">
+                🔄 Gestión de préstamos
             </a>
 
         </div>
 
-        <!-- OPCIONES DEL ENCARGADO -->
+        <!-- ENCARGADO -->
         <div th:if="${session.rolUsuario == 'ENCARGADO'}">
 
-            <h3>Gestión de préstamos</h3>
-
-            <a th:href="@{/equipos}">
-                Consultar inventario de equipos
+            <a class="nav-link active" th:href="@{/}">
+                🏠 Inicio
             </a>
 
-            <a th:href="@{/solicitudes/pendientes/vista}">
-                Consultar solicitudes pendientes
+            <a class="nav-link" th:href="@{/equipos}">
+                💻 Consultar inventario
             </a>
 
-            <a th:href="@{/gestion-prestamos}">
-                Gestión de préstamos y devoluciones
+            <a class="nav-link" th:href="@{/solicitudes/pendientes/vista}">
+                📋 Solicitudes pendientes
+            </a>
+
+            <a class="nav-link" th:href="@{/gestion-prestamos}">
+                🔄 Gestión de préstamos
             </a>
 
         </div>
 
-        <!-- OPCIONES DEL SOLICITANTE -->
+        <!-- SOLICITANTE -->
         <div th:if="${session.rolUsuario == 'SOLICITANTE'}">
 
-            <h3>Opciones del solicitante</h3>
-
-            <a th:href="@{/equipos}">
-                Consultar equipos disponibles
+            <a class="nav-link active" th:href="@{/}">
+                🏠 Inicio
             </a>
 
-            <a th:href="@{/solicitudes/nueva}">
-                Solicitar equipo
+            <a class="nav-link" th:href="@{/equipos}">
+                💻 Consultar equipos
             </a>
 
-            <a th:href="@{/solicitudes/mis-solicitudes}">
-                Consultar mis solicitudes
+            <a class="nav-link" th:href="@{/solicitudes/nueva}">
+                📝 Solicitar equipo
+            </a>
+
+            <a class="nav-link" th:href="@{/solicitudes/mis-solicitudes}">
+                📚 Mis solicitudes
             </a>
 
         </div>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="app-content">
+
+        <section class="panel panel-bienvenida">
+
+            <h2>
+                ¡Bienvenido,
+                <span th:text="${session.nombreUsuario}">Usuario</span>!
+            </h2>
+
+            <p>
+                Has iniciado sesión correctamente en el sistema.
+                Desde aquí puedes acceder a las funciones disponibles
+                según tu rol.
+            </p>
+
+            <div class="informacion">
+                <p>
+                    <strong>Usuario:</strong>
+                    <span th:text="${session.nombreUsuario}">Usuario</span>
+                </p>
+
+                <p>
+                    <strong>Rol:</strong>
+                    <span class="rol" th:text="${session.rolUsuario}">ROL</span>
+                </p>
+            </div>
+
+        </section>
+
+        <!-- OPCIONES ADMINISTRADOR -->
+        <section th:if="${session.rolUsuario == 'ADMIN'}">
+
+            <h2>Panel de administrador</h2>
+
+            <div class="opciones-menu">
+
+                <a class="opcion-menu" th:href="@{/menu-usuario}">
+                    <span>👥</span>
+                    <strong>Gestión de usuarios</strong>
+                    <small>Registrar, consultar y administrar usuarios.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/equipos}">
+                    <span>💻</span>
+                    <strong>Inventario</strong>
+                    <small>Consultar y administrar los equipos registrados.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/solicitudes/pendientes/vista}">
+                    <span>📋</span>
+                    <strong>Solicitudes pendientes</strong>
+                    <small>Revisar y gestionar las solicitudes recibidas.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/gestion-prestamos}">
+                    <span>🔄</span>
+                    <strong>Gestión de préstamos</strong>
+                    <small>Administrar entregas, devoluciones y novedades.</small>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- OPCIONES ENCARGADO -->
+        <section th:if="${session.rolUsuario == 'ENCARGADO'}">
+
+            <h2>Panel del encargado</h2>
+
+            <div class="opciones-menu">
+
+                <a class="opcion-menu" th:href="@{/equipos}">
+                    <span>💻</span>
+                    <strong>Consultar inventario</strong>
+                    <small>Ver los equipos registrados en el sistema.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/solicitudes/pendientes/vista}">
+                    <span>📋</span>
+                    <strong>Solicitudes pendientes</strong>
+                    <small>Revisar las solicitudes recibidas.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/gestion-prestamos}">
+                    <span>🔄</span>
+                    <strong>Gestión de préstamos</strong>
+                    <small>Administrar entregas y devoluciones.</small>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- OPCIONES SOLICITANTE -->
+        <section th:if="${session.rolUsuario == 'SOLICITANTE'}">
+
+            <h2>Panel del solicitante</h2>
+
+            <div class="opciones-menu">
+
+                <a class="opcion-menu" th:href="@{/equipos}">
+                    <span>💻</span>
+                    <strong>Consultar equipos disponibles</strong>
+                    <small>Explorar los equipos del inventario.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/solicitudes/nueva}">
+                    <span>📝</span>
+                    <strong>Solicitar equipo</strong>
+                    <small>Crear una nueva solicitud de préstamo.</small>
+                </a>
+
+                <a class="opcion-menu" th:href="@{/solicitudes/mis-solicitudes}">
+                    <span>📚</span>
+                    <strong>Mis solicitudes</strong>
+                    <small>Consultar el estado de tus solicitudes.</small>
+                </a>
+
+            </div>
+
+        </section>
 
     </main>
 
-</body>
+</div>
 
+</body>
 </html>

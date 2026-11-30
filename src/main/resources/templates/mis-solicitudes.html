@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
@@ -7,184 +7,179 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mis solicitudes</title>
 
-   <link rel="stylesheet" th:href="@{estilo.css}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-<div class="contenedor">
+    <header class="app-header">
+        <h1>Sistema de Préstamo de Equipos</h1>
+        <p>Consulta y seguimiento de solicitudes</p>
+    </header>
 
-    <div class="encabezado">
-        <div>
-            <h1>Mis solicitudes</h1>
-            <p class="descripcion">
-                Consulta el estado de tus solicitudes de préstamo.
-            </p>
+    <main class="app-content">
+        <div class="contenedor">
+
+            <h2>Mis solicitudes</h2>
+            <p>Consulta el estado de tus solicitudes de préstamo.</p>
+
+            <div class="panel informacion">
+				<p>
+				    Usuario:
+				    <strong th:text="${session.nombreUsuario}"></strong>
+				</p>
+				
+                <p>
+                    Rol:
+                    <span class="rol" th:text="${session.rolUsuario}"></span>
+                </p>
+            </div>
+
+            <div th:if="${mensaje}" class="success"
+                 th:text="${mensaje}">
+            </div>
+
+            <div th:if="${error}" class="error"
+                 th:text="${error}">
+            </div>
+
+            <div class="panel">
+
+                <h3>Listado de solicitudes</h3>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N.º</th>
+                                <th>Equipo</th>
+                                <th>Inicio</th>
+                                <th>Devolución</th>
+                                <th>Motivo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <th:block th:each="solicitud : ${solicitudes}">
+
+                                <tr>
+                                    <td th:text="${solicitud.idSolicitud}"></td>
+                                    <td th:text="${solicitud.idEquipo}"></td>
+                                    <td th:text="${solicitud.fechaInicio}"></td>
+                                    <td th:text="${solicitud.fechaFin}"></td>
+                                    <td th:text="${solicitud.motivo}"></td>
+
+                                    <td>
+                                        <span class="estado"
+                                              th:classappend="${solicitud.estado == 'PENDIENTE' ? ' estado-pendiente' :
+                                              solicitud.estado == 'APROBADA' ? ' estado-aprobada' :
+                                              solicitud.estado == 'RECHAZADA' ? ' estado-rechazada' :
+                                              solicitud.estado == 'CANCELADA' ? ' estado-cancelada' : ''}"
+                                              th:text="${solicitud.estado}">
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <form th:if="${session.rolUsuario == 'SOLICITANTE'
+                                                      and solicitud.estado == 'PENDIENTE'}"
+                                              th:action="@{/solicitudes/cancelar}"
+                                              method="post"
+                                              onsubmit="return confirm('¿Estás seguro de cancelar esta solicitud?');">
+
+                                            <input type="hidden"
+                                                   name="idSolicitud"
+                                                   th:value="${solicitud.idSolicitud}">
+
+                                            <button type="submit" class="btn btn-small btn-danger">
+                                                Cancelar
+                                            </button>
+                                        </form>
+
+                                        <span th:if="${solicitud.estado != 'PENDIENTE'}">
+                                            -
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr class="historial">
+                                    <td colspan="7">
+                                        <details>
+                                            <summary class="ver-historial">
+                                                Consultar historial de decisiones
+                                            </summary>
+
+                                            <div class="historial-contenido">
+
+                                                <div th:if="${#lists.isEmpty(historial[solicitud.idSolicitud])}"
+                                                     class="sin-historial">
+                                                    Esta solicitud todavía no tiene decisiones registradas.
+                                                </div>
+
+                                                <div class="table-container"
+                                                     th:unless="${#lists.isEmpty(historial[solicitud.idSolicitud])}">
+
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Decisión</th>
+                                                                <th>Responsable</th>
+                                                                <th>Observación</th>
+                                                                <th>Fecha</th>
+                                                            </tr>
+                                                        </thead>
+
+                                                        <tbody>
+                                                            <tr th:each="decision : ${historial[solicitud.idSolicitud]}">
+                                                                <td th:text="${decision.decision}"></td>
+                                                                <td th:text="${decision.idResponsable}"></td>
+
+                                                                <td th:text="${decision.observacion != null and !decision.observacion.isBlank()
+                                                                              ? decision.observacion
+                                                                              : 'Sin observaciones'}">
+                                                                </td>
+
+                                                                <td th:text="${decision.fechaDecision}"></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                        </details>
+                                    </td>
+                                </tr>
+
+                            </th:block>
+
+                            <tr th:if="${#lists.isEmpty(solicitudes)}">
+                                <td colspan="7" class="sin-solicitudes">
+                                    No tienes solicitudes registradas.
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="acciones-solicitudes">
+
+                <a th:if="${session.rolUsuario == 'SOLICITANTE'}"
+                   th:href="@{/solicitudes/nueva}"
+                   class="btn">
+                    + Nueva solicitud
+                </a>
+
+                <a th:href="@{/menu-usuario}" class="btn gray">
+                    Volver al menú
+                </a>
+
+            </div>
+
         </div>
-
-        <div class="usuario">
-            Usuario:
-            <strong th:text="${session.nombreUsuario}"></strong>
-            <br>
-            Rol:
-            <strong th:text="${session.rolUsuario}"></strong>
-        </div>
-    </div>
-
-    <div th:if="${mensaje}" class="mensaje exito"
-         th:text="${mensaje}"></div>
-
-    <div th:if="${error}" class="mensaje error"
-         th:text="${error}"></div>
-
-    <div class="panel">
-        <h2>Listado de solicitudes</h2>
-
-        <div class="tabla-contenedor">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>N.º</th>
-                        <th>Equipo</th>
-                        <th>Inicio</th>
-                        <th>Devolución</th>
-                        <th>Motivo</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <th:block th:each="solicitud : ${solicitudes}">
-
-                        <tr>
-                            <td th:text="${solicitud.idSolicitud}"></td>
-
-                            <td th:text="${solicitud.idEquipo}"></td>
-
-                            <td th:text="${solicitud.fechaInicio}"></td>
-
-                            <td th:text="${solicitud.fechaFin}"></td>
-
-                            <td th:text="${solicitud.motivo}"></td>
-
-                            <td>
-                                <span class="estado"
-                                      th:classappend="${solicitud.estado == 'PENDIENTE' ? ' estado-pendiente' :
-                                      solicitud.estado == 'APROBADA' ? ' estado-aprobada' :
-                                      solicitud.estado == 'RECHAZADA' ? ' estado-rechazada' :
-                                      solicitud.estado == 'CANCELADA' ? ' estado-cancelada' : ''}"
-                                      th:text="${solicitud.estado}">
-                                </span>
-                            </td>
-
-                            <td>
-                                <form th:if="${session.rolUsuario == 'SOLICITANTE'
-                                              and solicitud.estado == 'PENDIENTE'}"
-                                      th:action="@{/solicitudes/cancelar}"
-                                      method="post"
-                                      onsubmit="return confirm('¿Estás seguro de cancelar esta solicitud?');">
-
-                                    <input type="hidden"
-                                           name="idSolicitud"
-                                           th:value="${solicitud.idSolicitud}">
-
-                                    <button type="submit" class="cancelar">
-                                        Cancelar
-                                    </button>
-                                </form>
-
-                                <span th:if="${solicitud.estado != 'PENDIENTE'}">
-                                    -
-                                </span>
-                            </td>
-                        </tr>
-
-                        <tr class="historial">
-                            <td colspan="7">
-
-                                <details>
-                                    <summary class="ver-historial">
-                                        Consultar historial de decisiones
-                                    </summary>
-
-                                    <div class="historial-contenido">
-
-                                        <div th:if="${#lists.isEmpty(historial[solicitud.idSolicitud])}"
-                                             class="sin-historial">
-                                            Esta solicitud todavía no tiene decisiones registradas.
-                                        </div>
-
-                                        <div class="tabla-contenedor"
-                                             th:unless="${#lists.isEmpty(historial[solicitud.idSolicitud])}">
-
-                                            <table>
-                                                <thead>
-                                                    <tr>
-                                                        <th>Decisión</th>
-                                                        <th>Responsable</th>
-                                                        <th>Observación</th>
-                                                        <th>Fecha</th>
-                                                    </tr>
-                                                </thead>
-
-                                                <tbody>
-                                                    <tr th:each="decision : ${historial[solicitud.idSolicitud]}">
-
-                                                        <td th:text="${decision.decision}"></td>
-
-                                                        <td th:text="${decision.idResponsable}"></td>
-
-                                                        <td th:text="${decision.observacion != null and !decision.observacion.isBlank()
-                                                                      ? decision.observacion
-                                                                      : 'Sin observaciones'}">
-                                                        </td>
-
-                                                        <td th:text="${decision.fechaDecision}"></td>
-
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-
-                                    </div>
-                                </details>
-
-                            </td>
-                        </tr>
-
-                    </th:block>
-
-                    <tr th:if="${#lists.isEmpty(solicitudes)}">
-                        <td colspan="7" class="sin-solicitudes">
-                            No tienes solicitudes registradas.
-                        </td>
-                    </tr>
-
-                </tbody>
-            </table>
-
-        </div>
-    </div>
-
-    <div class="pie">
-
-        <a th:if="${session.rolUsuario == 'SOLICITANTE'}"
-           href="/solicitudes/nueva"
-           class="boton primario">
-            + Nueva solicitud
-        </a>
-
-        <a href="/menu-usuario" class="boton secundario">
-            Volver al menú
-        </a>
-
-    </div>
-
-</div>
+    </main>
 
 </body>
 </html>
-```

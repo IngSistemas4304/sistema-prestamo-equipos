@@ -1,76 +1,98 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de usuarios</title>
-
-     <link rel="stylesheet" th:href="@{estilo.css}">
+    <title>Gestión de Usuarios | Sistema de Préstamos</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-    <div class="contenedor">
+<header class="app-header">
 
-        <h1>GESTIÓN DE USUARIOS</h1>
+    <h1>Sistema de Préstamo de Equipos</h1>
+    <p>Administración de usuarios del sistema</p>
 
-        <p>
-            Bienvenido,
-            <span th:text="${session.nombreUsuario}">Usuario</span>
-        </p>
+</header>
 
-        <p>
-            Rol:
-            <span class="rol" th:text="${session.rolUsuario}">ROL</span>
-        </p>
+<div class="container app-layout">
 
-        <p>Seleccione la operación que desea realizar.</p>
+    <!-- BARRA LATERAL -->
+    <aside class="app-sidebar">
 
-        <!-- OPCIONES DEL ADMINISTRADOR -->
-        <div th:if="${session.rolUsuario == 'ADMIN'}">
-
-            <a th:href="@{/usuarios/nuevo}">
-                REGISTRAR USUARIO
-            </a>
-
-            <a th:href="@{/usuarios}">
-                CONSULTAR USUARIOS
-            </a>
-
+        <div class="sidebar-title">
+            <span>GESTIÓN DE USUARIOS</span>
         </div>
 
-        <!-- OPCIONES DEL ENCARGADO -->
-        <div th:if="${session.rolUsuario == 'ENCARGADO'}">
-
-            <a th:href="@{/solicitudes/pendientes/vista}">
-                CONSULTAR SOLICITUDES PENDIENTES
-            </a>
-
-            <a th:href="@{/gestion-prestamos}">
-                GESTIONAR PRÉSTAMOS
-            </a>
-
-        </div>
-
-        <!-- OPCIONES DEL SOLICITANTE -->
-        <div th:if="${session.rolUsuario == 'SOLICITANTE'}">
-
-            <a th:href="@{/solicitudes/nueva}">
-                REALIZAR SOLICITUD
-            </a>
-
-            <a th:href="@{/solicitudes/mis-solicitudes}">
-                MIS SOLICITUDES
-            </a>
-
-        </div>
-
-        <a th:href="@{/}">
-            VOLVER AL MENÚ PRINCIPAL
+        <a class="nav-link" th:href="@{/}">
+            🏠 Menú principal
         </a>
 
-    </div>
+        <a class="nav-link active" th:href="@{/menu-usuario}">
+            👥 Gestión de usuarios
+        </a>
+
+        <a class="nav-link" th:href="@{/usuarios/nuevo}">
+            ➕ Registrar usuario
+        </a>
+
+        <a class="nav-link" th:href="@{/usuarios}">
+            📋 Consultar usuarios
+        </a>
+
+    </aside>
+
+    <!-- CONTENIDO -->
+    <main class="app-content">
+
+        <section class="panel panel-bienvenida">
+
+            <h2>Gestión de usuarios</h2>
+
+            <p>
+                Desde este módulo puedes registrar nuevas cuentas,
+                consultar los usuarios existentes y administrar
+                los roles del sistema.
+            </p>
+
+        </section>
+
+        <section>
+
+            <h2>Administración de usuarios</h2>
+
+            <div class="opciones-menu">
+
+                <a class="opcion-menu" th:href="@{/usuarios/nuevo}">
+
+                    <span>➕</span>
+
+                    <strong>Registrar usuario</strong>
+
+                    <small>Crear una nueva cuenta en el sistema.</small>
+
+                </a>
+
+                <a class="opcion-menu" th:href="@{/usuarios}">
+
+                    <span>📋</span>
+
+                    <strong>Consultar usuarios</strong>
+
+                    <small>Ver y administrar los usuarios registrados.</small>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
 </html>
