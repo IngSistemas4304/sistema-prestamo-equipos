@@ -1,782 +1,1145 @@
-
 <!DOCTYPE html>
+
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Préstamos de Equipos</title>
-    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+
+       <meta charset="UTF-8">
+
+       <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+       <title>Gestión de Préstamos de Equipos</title>
+
+       <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+
 </head>
 
 <body>
 
 <header class="app-header">
-    <h1>Gestión de Préstamos de Equipos</h1>
-    <p>Sistema de control de entregas, devoluciones y novedades</p>
+
+       <h1>Gestión de Préstamos de Equipos</h1>
+
+       <p>Sistema de control de entregas, devoluciones y novedades</p>
+
 </header>
 
 <div class="container app-layout">
 
-    <!-- MENÚ LATERAL -->
-    <aside class="app-sidebar">
+       <!-- MENÚ LATERAL -->
 
-        <button type="button" class="nav-link active"
-                onclick="mostrar('inicio', this)">
-            🏠 Panel principal
-        </button>
+       <aside class="app-sidebar">
 
-        <button type="button" class="nav-link"
-                onclick="mostrar('registrar', this)">
-            📋 Registrar préstamo
-        </button>
+           <button type="button" class="nav-link active"
 
-        <button type="button" class="nav-link"
-                onclick="mostrar('devolucion', this)">
-            📦 Devoluciones
-        </button>
-
-        <button type="button" class="nav-link"
-                onclick="mostrar('novedades', this)">
-            ⚠ Registrar novedades
-        </button>
-
-        <button type="button" class="nav-link"
-                onclick="mostrar('activos', this)">
-            🔄 Préstamos activos
-        </button>
-
-        <button type="button" class="nav-link"
-                onclick="mostrar('historial', this)">
-            📚 Historial
-        </button>
-
-        <button type="button" class="nav-link"
-                onclick="mostrar('vencidos', this)">
-            ⏰ Préstamos vencidos
-        </button>
-
-        <button type="button" class="nav-link"
-                onclick="mostrar('reportes', this)">
-            📊 Reportes
-        </button>
-
-        <button type="button" class="nav-link"
-                th:if="${session.rolUsuario == 'ADMIN'}"
-                onclick="mostrar('auditoria', this)">
-            🔍 Auditoría
-        </button>
+                   onclick="mostrar('inicio', this)">
 
-    </aside>
+               🏠 Panel principal
 
-    <!-- CONTENIDO -->
-    <main class="app-content">
+           </button>
 
-        <!-- PANEL PRINCIPAL -->
-        <section id="inicio" class="section active">
+           <button type="button" class="nav-link"
 
-            <h2>Panel principal</h2>
+                   onclick="mostrar('registrar', this)">
 
-            <div class="cards">
+               📋 Registrar préstamo
 
-                <div class="card">
-                    <p>Préstamos activos</p>
-                    <strong id="totalActivos">0</strong>
-                </div>
+           </button>
 
-                <div class="card">
-                    <p>Préstamos vencidos</p>
-                    <strong id="totalVencidos">0</strong>
-                </div>
+           <button type="button" class="nav-link"
 
-                <div class="card">
-                    <p>Préstamos históricos</p>
-                    <strong id="totalHistorial">0</strong>
-                </div>
+                   onclick="mostrar('devolucion', this)">
 
-            </div>
+               📦 Devoluciones
 
-            <div class="panel">
-                <h3>Bienvenido al sistema</h3>
+           </button>
 
-                <p>
-                    Desde este módulo puedes administrar los préstamos
-                    de equipos, registrar entregas, controlar devoluciones,
-                    reportar novedades y consultar el historial.
-                </p>
-            </div>
+           <button type="button" class="nav-link"
 
-        </section>
+                   onclick="mostrar('novedades', this)">
 
-        <!-- REGISTRAR PRÉSTAMO -->
-        <section id="registrar" class="section">
+               ⚠ Registrar novedades
 
-            <h2>Registrar préstamo</h2>
+           </button>
 
-            <div class="panel">
+           <button type="button" class="nav-link"
 
-                <p class="help">
-                    Registra la entrega utilizando el identificador de una
-                    solicitud que ya haya sido aprobada.
-                </p>
+                   onclick="mostrar('activos', this)">
 
-                <form id="formPrestamo">
+               🔄 Préstamos activos
 
-                    <div class="form-grid">
+           </button>
 
-                        <div>
-                            <label>ID de solicitud aprobada</label>
-                            <input type="number" name="idSolicitud"
-                                   min="1" required>
-                        </div>
+           <button type="button" class="nav-link"
 
-                        <div>
-                            <label>ID de equipo</label>
-                            <input type="number" name="idEquipo"
-                                   min="1" required>
-                        </div>
+                   onclick="mostrar('historial', this)">
 
-                        <div>
-                            <label>Fecha de entrega</label>
-                            <input type="date" name="fechaEntrega"
-                                   required>
-                        </div>
+               📚 Historial
 
-                        <div>
-                            <label>Fecha prevista de devolución</label>
-                            <input type="date"
-                                   name="fechaDevolucionPrevista"
-                                   required>
-                        </div>
+           </button>
 
-                        <div class="full">
-                            <label>Observaciones</label>
-                            <textarea name="observaciones"></textarea>
-                        </div>
+           <button type="button" class="nav-link"
 
-                    </div>
+                   onclick="mostrar('vencidos', this)">
 
-                    <button class="btn" type="submit">
-                        Registrar préstamo
-                    </button>
+               ⏰ Préstamos vencidos
 
-                </form>
+           </button>
 
-            </div>
+           <button type="button" class="nav-link"
 
-        </section>
+                   onclick="mostrar('reportes', this)">
 
-        <!-- DEVOLUCIONES -->
-        <section id="devolucion" class="section">
+               📊 Reportes
 
-            <h2>Registrar devolución</h2>
+           </button>
 
-            <div class="panel">
+           <button type="button" class="nav-link"
 
-                <form id="formDevolucion">
+                   th:if="${session.rolUsuario == 'ADMIN'}"
 
-                    <label>ID del préstamo</label>
-                    <input type="number" name="idPrestamo"
-                           min="1" required>
+                   onclick="mostrar('auditoria', this)">
 
-                    <label>Fecha de devolución</label>
-                    <input type="date" name="fechaDevolucion"
-                           required>
+               🔍 Auditoría
 
-                    <label>Estado del equipo</label>
-                    <select name="estadoEquipo" required>
-                        <option value="">Seleccione</option>
-                        <option value="BUENO">Bueno</option>
-                        <option value="DAÑADO">Dañado</option>
-                        <option value="MANTENIMIENTO">Mantenimiento</option>
-                        <option value="PERDIDO">Perdido</option>
-                    </select>
+           </button>
 
-                    <label>Observaciones</label>
-                    <textarea name="observaciones"></textarea>
+       </aside>
 
-                    <button class="btn green" type="submit">
-                        Registrar devolución
-                    </button>
+       <!-- CONTENIDO -->
 
-                </form>
+       <main class="app-content">
 
-            </div>
+           <!-- PANEL PRINCIPAL -->
 
-        </section>
+           <section id="inicio" class="section active">
 
-        <!-- NOVEDADES -->
-        <section id="novedades" class="section">
+               <h2>Panel principal</h2>
 
-            <h2>Registrar novedad</h2>
+               <div class="cards">
 
-            <div class="panel">
+                   <div class="card">
 
-                <form id="formNovedad">
+                       <p>Préstamos activos</p>
 
-                    <label>ID del préstamo</label>
-                    <input type="number" name="idPrestamo"
-                           min="1" required>
+                       <strong id="totalActivos">0</strong>
 
-                    <label>Tipo de novedad</label>
-                    <select name="tipoNovedad" required>
-                        <option value="">Seleccione</option>
-                        <option value="DAÑO">Daño</option>
-                        <option value="PERDIDA">Pérdida</option>
-                        <option value="RETRASO">Retraso</option>
-                        <option value="OTRO">Otro</option>
-                    </select>
+                   </div>
 
-                    <label>Descripción</label>
-                    <textarea name="descripcion" required></textarea>
+                   <div class="card">
 
-                    <label>Estado del equipo (opcional)</label>
-                    <select name="estadoEquipo">
-                        <option value="">Sin cambio de estado</option>
-                        <option value="BUENO">Bueno</option>
-                        <option value="DAÑADO">Dañado</option>
-                        <option value="MANTENIMIENTO">Mantenimiento</option>
-                        <option value="PERDIDO">Perdido</option>
-                    </select>
+                       <p>Préstamos vencidos</p>
 
-                    <button class="btn" type="submit">
-                        Guardar novedad
-                    </button>
+                       <strong id="totalVencidos">0</strong>
 
-                </form>
+                   </div>
 
-            </div>
+                   <div class="card">
 
-        </section>
+                       <p>Préstamos históricos</p>
 
-        <!-- ACTIVOS -->
-        <section id="activos" class="section">
+                       <strong id="totalHistorial">0</strong>
 
-            <h2>Préstamos activos</h2>
+                   </div>
 
-            <div class="panel">
+               </div>
 
-                <button type="button" class="btn"
-                        onclick="cargarActivos()">
-                    Actualizar información
-                </button>
+               <div class="panel">
 
-                <div class="table-container" id="tablaActivos">
-                    No hay información cargada.
-                </div>
+                   <h3>Bienvenido al sistema</h3>
 
-            </div>
+                   <p>
 
-        </section>
+                       Desde este módulo puedes administrar los préstamos
 
-        <!-- HISTORIAL -->
-        <section id="historial" class="section">
+                       de equipos, registrar entregas, controlar devoluciones,
 
-            <h2>Historial de préstamos</h2>
+                       reportar novedades y consultar el historial.
 
-            <div class="panel">
+                   </p>
 
-                <button type="button" class="btn"
-                        onclick="cargarHistorial()">
-                    Consultar historial
-                </button>
+               </div>
 
-                <div class="table-container" id="tablaHistorial">
-                    No hay información cargada.
-                </div>
+           </section>
 
-            </div>
+           <!-- REGISTRAR PRÉSTAMO -->
 
-        </section>
+           <section id="registrar" class="section">
 
-        <!-- VENCIDOS -->
-        <section id="vencidos" class="section">
+               <h2>Registrar préstamo</h2>
 
-            <h2>Préstamos vencidos</h2>
+               <div class="panel">
 
-            <div class="panel">
+                   <p class="help">
 
-                <button type="button" class="btn"
-                        onclick="cargarVencidos()">
-                    Consultar vencidos
-                </button>
+                       Registra la entrega utilizando el identificador de una
 
-                <div class="table-container" id="tablaVencidos">
-                    No hay información cargada.
-                </div>
+                       solicitud que ya haya sido aprobada.
 
-            </div>
+                   </p>
 
-        </section>
+                   <form id="formPrestamo">
 
-        <!-- REPORTES -->
-        <section id="reportes" class="section">
+                       <div class="form-grid">
 
-            <h2>Reportes</h2>
+                           <div>
 
-            <div class="panel">
+                               <label>ID de solicitud aprobada</label>
 
-                <button type="button" class="btn"
-                        onclick="cargarReportes()">
-                    Generar consulta de reportes
-                </button>
+                               <input type="number" name="idSolicitud"
 
-                <div class="table-container" id="tablaReportes">
-                    No hay información cargada.
-                </div>
+                                      min="1" required>
 
-            </div>
+                           </div>
 
-        </section>
+                           <div>
 
-        <!-- AUDITORÍA -->
-        <section id="auditoria" class="section"
-                 th:if="${session.rolUsuario == 'ADMIN'}">
+                               <label>ID de equipo</label>
 
-            <h2>Auditoría de movimientos</h2>
+                               <input type="number" name="idEquipo"
 
-            <div class="panel">
+                                      min="1" required>
 
-                <button type="button" class="btn"
-                        onclick="cargarAuditoria()">
-                    Consultar auditoría
-                </button>
+                           </div>
 
-                <div class="table-container" id="tablaAuditoria">
-                    No hay información cargada.
-                </div>
+                           <div>
 
-            </div>
+                               <label>Fecha de entrega</label>
 
-        </section>
+                               <input type="date" name="fechaEntrega"
 
-        <div id="mensaje" class="message"></div>
+                                      required>
 
-    </main>
+                           </div>
+
+                           <div>
+
+                               <label>Fecha prevista de devolución</label>
+
+                               <input type="date"
+
+                                      name="fechaDevolucionPrevista"
+
+                                      required>
+
+                           </div>
+
+                           <div class="full">
+
+                               <label>Observaciones</label>
+
+                               <textarea name="observaciones"></textarea>
+
+                           </div>
+
+                       </div>
+
+                       <button class="btn" type="submit">
+
+                           Registrar préstamo
+
+                       </button>
+
+                   </form>
+
+               </div>
+
+           </section>
+
+           <!-- DEVOLUCIONES -->
+
+           <section id="devolucion" class="section">
+
+               <h2>Registrar devolución</h2>
+
+               <div class="panel">
+
+                   <form id="formDevolucion">
+
+                       <label>ID del préstamo</label>
+
+                       <input type="number" name="idPrestamo"
+
+                              min="1" required>
+
+                       <label>Fecha de devolución</label>
+
+                       <input type="date" name="fechaDevolucion"
+
+                              required>
+
+                       <label>Estado del equipo</label>
+
+                       <select name="estadoEquipo" required>
+
+                           <option value="">Seleccione</option>
+
+                           <option value="BUENO">Bueno</option>
+
+                           <option value="DAÑADO">Dañado</option>
+
+                           <option value="MANTENIMIENTO">Mantenimiento</option>
+
+                           <option value="PERDIDO">Perdido</option>
+
+                       </select>
+
+                       <label>Observaciones</label>
+
+                       <textarea name="observaciones"></textarea>
+
+                       <button class="btn green" type="submit">
+
+                           Registrar devolución
+
+                       </button>
+
+                   </form>
+
+               </div>
+
+           </section>
+
+           <!-- NOVEDADES -->
+
+           <section id="novedades" class="section">
+
+               <h2>Registrar novedad</h2>
+
+               <div class="panel">
+
+                   <form id="formNovedad">
+
+                       <label>ID del préstamo</label>
+
+                       <input type="number" name="idPrestamo"
+
+                              min="1" required>
+
+                       <label>Tipo de novedad</label>
+
+                       <select name="tipoNovedad" required>
+
+                           <option value="">Seleccione</option>
+
+                           <option value="DAÑO">Daño</option>
+
+                           <option value="PERDIDA">Pérdida</option>
+
+                           <option value="RETRASO">Retraso</option>
+
+                           <option value="OTRO">Otro</option>
+
+                       </select>
+
+                       <label>Descripción</label>
+
+                       <textarea name="descripcion" required></textarea>
+
+                       <label>Estado del equipo (opcional)</label>
+
+                       <select name="estadoEquipo">
+
+                           <option value="">Sin cambio de estado</option>
+
+                           <option value="BUENO">Bueno</option>
+
+                           <option value="DAÑADO">Dañado</option>
+
+                           <option value="MANTENIMIENTO">Mantenimiento</option>
+
+                           <option value="PERDIDO">Perdido</option>
+
+                       </select>
+
+                       <button class="btn" type="submit">
+
+                           Guardar novedad
+
+                       </button>
+
+                   </form>
+
+               </div>
+
+           </section>
+
+           <!-- ACTIVOS -->
+
+           <section id="activos" class="section">
+
+               <h2>Préstamos activos</h2>
+
+               <div class="panel">
+
+                   <button type="button" class="btn"
+
+                           onclick="cargarActivos()">
+
+                       Actualizar información
+
+                   </button>
+
+                   <div class="table-container" id="tablaActivos">
+
+                       No hay información cargada.
+
+                   </div>
+
+               </div>
+
+           </section>
+
+           <!-- HISTORIAL -->
+
+           <section id="historial" class="section">
+
+               <h2>Historial de préstamos</h2>
+
+               <div class="panel">
+
+                   <button type="button" class="btn"
+
+                           onclick="cargarHistorial()">
+
+                       Consultar historial
+
+                   </button>
+
+                   <div class="table-container" id="tablaHistorial">
+
+                       No hay información cargada.
+
+                   </div>
+
+               </div>
+
+           </section>
+
+           <!-- VENCIDOS -->
+
+           <section id="vencidos" class="section">
+
+               <h2>Préstamos vencidos</h2>
+
+               <div class="panel">
+
+                   <button type="button" class="btn"
+
+                           onclick="cargarVencidos()">
+
+                       Consultar vencidos
+
+                   </button>
+
+                   <div class="table-container" id="tablaVencidos">
+
+                       No hay información cargada.
+
+                   </div>
+
+               </div>
+
+           </section>
+
+           <!-- REPORTES -->
+
+           <section id="reportes" class="section">
+
+               <h2>Reportes</h2>
+
+               <div class="panel">
+
+                   <button type="button" class="btn"
+
+                           onclick="cargarReportes()">
+
+                       Generar consulta de reportes
+
+                   </button>
+
+                   <div style="max-width: 700px; margin: 20px auto;">
+                   <canvas id="graficoReportes"></canvas>
+               </div>
+
+               <div class="table-container" id="tablaReportes">
+
+                       No hay información cargada.
+
+                   </div>
+
+               </div>
+
+           </section>
+
+           <!-- AUDITORÍA -->
+
+           <section id="auditoria" class="section"
+
+                    th:if="${session.rolUsuario == 'ADMIN'}">
+
+               <h2>Auditoría de movimientos</h2>
+
+               <div class="panel">
+
+                   <button type="button" class="btn"
+
+                           onclick="cargarAuditoria()">
+
+                       Consultar auditoría
+
+                   </button>
+
+                   <div class="table-container" id="tablaAuditoria">
+
+                       No hay información cargada.
+
+                   </div>
+
+               </div>
+
+           </section>
+
+           <div id="mensaje" class="message"></div>
+
+       </main>
 
 </div>
 
 <script>
 
-    const API = "/api/prestamos";
+       const API = "/api/prestamos";
 
-    // CAMBIAR DE SECCIÓN
-    function mostrar(id, boton) {
+       // CAMBIAR DE SECCIÓN
 
-        document.querySelectorAll(".section").forEach(s => {
-            s.classList.remove("active");
-        });
+       function mostrar(id, boton) {
 
-        const seccion = document.getElementById(id);
+           document.querySelectorAll(".section").forEach(s => {
 
-        if (!seccion) return;
+               s.classList.remove("active");
 
-        seccion.classList.add("active");
+           });
 
-        document.querySelectorAll(".app-sidebar .nav-link").forEach(b => {
-            b.classList.remove("active");
-        });
+           const seccion = document.getElementById(id);
 
-        boton.classList.add("active");
+           if (!seccion) return;
 
-        if (id === "inicio") cargarResumen();
-        if (id === "activos") cargarActivos();
-        if (id === "historial") cargarHistorial();
-        if (id === "vencidos") cargarVencidos();
-        if (id === "reportes") cargarReportes();
-        if (id === "auditoria") cargarAuditoria();
-    }
+           seccion.classList.add("active");
 
-    // MENSAJES
-    function mensaje(texto, tipo) {
+           document.querySelectorAll(".app-sidebar .nav-link").forEach(b => {
 
-        const elemento = document.getElementById("mensaje");
+               b.classList.remove("active");
 
-        elemento.textContent = texto;
-        elemento.className = "message " + tipo;
-        elemento.style.display = "block";
-    }
+           });
 
-    // CONVERTIR FORMULARIO A JSON
-    function obtenerDatos(formulario) {
+           boton.classList.add("active");
 
-        return Object.fromEntries(
-            new FormData(formulario).entries()
-        );
-    }
+           if (id === "inicio") cargarResumen();
 
-    // PETICIONES HTTP
-    async function peticion(url, metodo = "GET", datos = null) {
+           if (id === "activos") cargarActivos();
 
-        const opciones = {
-            method: metodo,
-            credentials: "same-origin",
-            headers: {
-                "Content-Type": "application/json"
-            }
-        };
+           if (id === "historial") cargarHistorial();
 
-        if (datos !== null) {
-            opciones.body = JSON.stringify(datos);
-        }
+           if (id === "vencidos") cargarVencidos();
 
-        const respuesta = await fetch(url, opciones);
+           if (id === "reportes") cargarReportes();
 
-        const texto = await respuesta.text();
+           if (id === "auditoria") cargarAuditoria();
 
-        if (!respuesta.ok) {
-            throw new Error(
-                texto || "Error HTTP " + respuesta.status
-            );
-        }
+       }
 
-        if (respuesta.status === 204 || !texto) {
-            return null;
-        }
+       // MENSAJES
 
-        return JSON.parse(texto);
-    }
+       function mensaje(texto, tipo) {
 
-    // NORMALIZAR LISTADOS
-    function obtenerLista(datos) {
+           const elemento = document.getElementById("mensaje");
 
-        if (Array.isArray(datos)) return datos;
+           elemento.textContent = texto;
 
-        if (datos && Array.isArray(datos.content)) {
-            return datos.content;
-        }
+           elemento.className = "message " + tipo;
 
-        if (datos && Array.isArray(datos.data)) {
-            return datos.data;
-        }
+           elemento.style.display = "block";
 
-        if (datos && Array.isArray(datos.prestamos)) {
-            return datos.prestamos;
-        }
+       }
 
-        return [];
-    }
+       // CONVERTIR FORMULARIO A JSON
 
-    // ESCAPAR TEXTO
-    function escapar(valor) {
+       function obtenerDatos(formulario) {
 
-        if (valor === null || valor === undefined) return "";
+           return Object.fromEntries(
 
-        return String(valor).replace(/[&<>"']/g, caracter => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[caracter]);
-    }
+               new FormData(formulario).entries()
 
-    // CREAR TABLAS
-    function crearTabla(contenedor, datos) {
+           );
 
-        const elemento = document.getElementById(contenedor);
-        const lista = obtenerLista(datos);
+       }
 
-        if (lista.length === 0) {
-            elemento.innerHTML = "<p>No se encontraron registros.</p>";
-            return;
-        }
+       // PETICIONES HTTP
 
-        const columnas = [
-            { clave: "idPrestamo", titulo: "ID préstamo" },
-            { clave: "idSolicitud", titulo: "ID solicitud" },
-            { clave: "idUsuario", titulo: "ID usuario" },
-            { clave: "equipo", titulo: "Equipo" },
-            { clave: "fechaEntrega", titulo: "Fecha de entrega" },
-            { clave: "fechaDevolucionPrevista", titulo: "Devolución prevista" },
-            { clave: "fechaDevolucionReal", titulo: "Devolución real" },
-            { clave: "estado", titulo: "Estado" },
-            { clave: "observaciones", titulo: "Observaciones" }
-        ];
+       async function peticion(url, metodo = "GET", datos = null) {
 
-        const columnasDisponibles = columnas.filter(columna =>
-            lista.some(fila =>
-                Object.prototype.hasOwnProperty.call(fila, columna.clave)
-            )
-        );
+           const opciones = {
 
-        if (columnasDisponibles.length === 0) {
-            elemento.innerHTML =
-                "<p>Los registros no contienen las columnas esperadas.</p>";
-            return;
-        }
+               method: metodo,
 
-        let html = "<table><thead><tr>";
+               credentials: "same-origin",
 
-        columnasDisponibles.forEach(columna => {
-            html += `<th>${columna.titulo}</th>`;
-        });
+               headers: {
 
-        html += "</tr></thead><tbody>";
+                   "Content-Type": "application/json"
 
-        lista.forEach(fila => {
+               }
 
-            html += "<tr>";
+           };
 
-            columnasDisponibles.forEach(columna => {
+           if (datos !== null) {
 
-                let valor = fila[columna.clave];
+               opciones.body = JSON.stringify(datos);
 
-                if (columna.clave === "equipo" && valor) {
-                    valor = valor.nombre || "Sin nombre";
+           }
+
+           const respuesta = await fetch(url, opciones);
+
+           const texto = await respuesta.text();
+
+           if (!respuesta.ok) {
+
+               throw new Error(
+
+                   texto || "Error HTTP " + respuesta.status
+
+               );
+
+           }
+
+           if (respuesta.status === 204 || !texto) {
+
+               return null;
+
+           }
+
+           return JSON.parse(texto);
+
+       }
+
+       // NORMALIZAR LISTADOS
+
+       function obtenerLista(datos) {
+
+           if (Array.isArray(datos)) return datos;
+
+           if (datos && Array.isArray(datos.content)) {
+
+               return datos.content;
+
+           }
+
+           if (datos && Array.isArray(datos.data)) {
+
+               return datos.data;
+
+           }
+
+           if (datos && Array.isArray(datos.prestamos)) {
+
+               return datos.prestamos;
+
+           }
+
+           return [];
+
+       }
+
+       // ESCAPAR TEXTO
+
+       function escapar(valor) {
+
+           if (valor === null || valor === undefined) return "";
+
+           return String(valor).replace(/[&<>"']/g, caracter => ({
+
+               "&": "&amp;",
+
+               "<": "&lt;",
+
+               ">": "&gt;",
+
+               '"': "&quot;",
+
+               "'": "&#39;"
+
+           })[caracter]);
+
+       }
+
+       // CREAR TABLAS
+
+       function crearTabla(contenedor, datos) {
+
+           const elemento = document.getElementById(contenedor);
+
+           const lista = obtenerLista(datos);
+
+           if (lista.length === 0) {
+
+               elemento.innerHTML = "<p>No se encontraron registros.</p>";
+
+               return;
+
+           }
+
+           const columnas = [
+
+               { clave: "idPrestamo", titulo: "ID préstamo" },
+
+               { clave: "idSolicitud", titulo: "ID solicitud" },
+
+               { clave: "idUsuario", titulo: "ID usuario" },
+
+               { clave: "equipo", titulo: "Equipo" },
+
+               { clave: "fechaEntrega", titulo: "Fecha de entrega" },
+
+               { clave: "fechaDevolucionPrevista", titulo: "Devolución prevista" },
+
+               { clave: "fechaDevolucionReal", titulo: "Devolución real" },
+
+               { clave: "estado", titulo: "Estado" },
+
+               { clave: "observaciones", titulo: "Observaciones" }
+
+           ];
+
+           const columnasDisponibles = columnas.filter(columna =>
+
+               lista.some(fila =>
+
+                   Object.prototype.hasOwnProperty.call(fila, columna.clave)
+
+               )
+
+           );
+
+           if (columnasDisponibles.length === 0) {
+
+               elemento.innerHTML =
+
+                   "<p>Los registros no contienen las columnas esperadas.</p>";
+
+               return;
+
+           }
+
+           let html = "<table><thead><tr>";
+
+           columnasDisponibles.forEach(columna => {
+
+               html += `<th>${columna.titulo}</th>`;
+
+           });
+
+           html += "</tr></thead><tbody>";
+
+           lista.forEach(fila => {
+
+               html += "<tr>";
+
+               columnasDisponibles.forEach(columna => {
+
+                   let valor = fila[columna.clave];
+
+                   if (columna.clave === "equipo" && valor) {
+
+                       valor = valor.nombre || "Sin nombre";
+
+                   }
+
+                   html += `<td>${escapar(valor)}</td>`;
+
+               });
+
+               html += "</tr>";
+
+           });
+
+           html += "</tbody></table>";
+
+           elemento.innerHTML = html;
+
+       }
+
+       // TABLA DE REPORTES
+
+       function crearTablaReporte(contenedor, datos) {
+
+           const elemento = document.getElementById(contenedor);
+
+           if (!datos || Object.keys(datos).length === 0) {
+
+               elemento.innerHTML = "<p>No hay datos para mostrar.</p>";
+
+               return;
+
+           }
+
+           let html = `
+
+               <table>
+
+                   <thead>
+
+                       <tr>
+
+                           <th>Indicador</th>
+
+                           <th>Cantidad</th>
+
+                       </tr>
+
+                   </thead>
+
+                   <tbody>
+
+           `;
+
+           Object.entries(datos).forEach(([clave, valor]) => {
+
+               html += `
+
+                   <tr>
+
+                       <td>${escapar(clave)}</td>
+
+                       <td>${escapar(valor)}</td>
+
+                   </tr>
+
+               `;
+
+           });
+
+           html += "</tbody></table>";
+
+           elemento.innerHTML = html;
+
+       }
+
+       // REGISTRAR PRÉSTAMO
+
+       document.getElementById("formPrestamo")
+
+           .addEventListener("submit", async function(e) {
+
+               e.preventDefault();
+
+               try {
+
+                   const datos = obtenerDatos(this);
+
+                   datos.idSolicitud = Number(datos.idSolicitud);
+
+                   datos.idEquipo = Number(datos.idEquipo);
+
+                   await peticion(
+
+                       API + "/entregas",
+
+                       "POST",
+
+                       datos
+
+                   );
+
+                   mensaje(
+
+                       "Préstamo registrado correctamente.",
+
+                       "success"
+
+                   );
+
+                   this.reset();
+
+                   await cargarResumen();
+
+               } catch(error) {
+
+                   mensaje(error.message, "error");
+
+               }
+
+           });
+
+       // REGISTRAR DEVOLUCIÓN
+
+       document.getElementById("formDevolucion")
+
+           .addEventListener("submit", async function(e) {
+
+               e.preventDefault();
+
+               try {
+
+                   const datos = obtenerDatos(this);
+
+                   const id = Number(datos.idPrestamo);
+
+                   delete datos.idPrestamo;
+
+                   await peticion(
+
+                       API + "/" + id + "/devoluciones",
+
+                       "POST",
+
+                       datos
+
+                   );
+
+                   mensaje(
+
+                       "Devolución registrada correctamente.",
+
+                       "success"
+
+                   );
+
+                   this.reset();
+
+                   await cargarResumen();
+
+               } catch(error) {
+
+                   mensaje(error.message, "error");
+
+               }
+
+           });
+
+       // REGISTRAR NOVEDAD
+
+       document.getElementById("formNovedad")
+
+           .addEventListener("submit", async function(e) {
+
+               e.preventDefault();
+
+               try {
+
+                   const datos = obtenerDatos(this);
+
+                   datos.idPrestamo = Number(datos.idPrestamo);
+
+                   if (datos.estadoEquipo === "") {
+
+                       datos.estadoEquipo = null;
+
+                   }
+
+                   await peticion(
+
+                       API + "/novedades",
+
+                       "POST",
+
+                       datos
+
+                   );
+
+                   mensaje(
+
+                       "Novedad registrada correctamente.",
+
+                       "success"
+
+                   );
+
+                   this.reset();
+
+               } catch(error) {
+
+                   mensaje(error.message, "error");
+
+               }
+
+           });
+
+       // CONSULTAR ACTIVOS
+
+       async function cargarActivos() {
+
+           try {
+
+               const datos = await peticion(API + "/activos");
+
+               crearTabla("tablaActivos", datos);
+
+               document.getElementById("totalActivos").textContent =
+
+                   obtenerLista(datos).length;
+
+           } catch(error) {
+
+               mensaje(error.message, "error");
+
+           }
+
+       }
+
+       // CONSULTAR HISTORIAL
+
+       async function cargarHistorial() {
+
+           try {
+
+               const datos = await peticion(API + "/historial");
+
+               crearTabla("tablaHistorial", datos);
+
+               document.getElementById("totalHistorial").textContent =
+
+                   obtenerLista(datos).length;
+
+           } catch(error) {
+
+               mensaje(error.message, "error");
+
+           }
+
+       }
+
+       // CONSULTAR VENCIDOS
+
+       async function cargarVencidos() {
+
+           try {
+
+               const datos = await peticion(API + "/vencidos");
+
+               crearTabla("tablaVencidos", datos);
+
+               document.getElementById("totalVencidos").textContent =
+
+                   obtenerLista(datos).length;
+
+           } catch(error) {
+
+               mensaje(error.message, "error");
+
+           }
+
+       }
+
+       // GRAFICO DE REPORTES
+    let graficoReportes = null;
+
+    function crearGraficoReportes(datos) {
+        const etiquetas = [];
+        const cantidades = [];
+
+        if (datos && typeof datos === "object" && !Array.isArray(datos)) {
+            Object.entries(datos).forEach(([clave, valor]) => {
+                const cantidad = Number(valor);
+                if (Number.isFinite(cantidad)) {
+                    etiquetas.push(clave);
+                    cantidades.push(cantidad);
                 }
-
-                html += `<td>${escapar(valor)}</td>`;
             });
-
-            html += "</tr>";
-        });
-
-        html += "</tbody></table>";
-
-        elemento.innerHTML = html;
-    }
-
-    // TABLA DE REPORTES
-    function crearTablaReporte(contenedor, datos) {
-
-        const elemento = document.getElementById(contenedor);
-
-        if (!datos || Object.keys(datos).length === 0) {
-            elemento.innerHTML = "<p>No hay datos para mostrar.</p>";
-            return;
         }
 
-        let html = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>Indicador</th>
-                        <th>Cantidad</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+        const lienzo = document.getElementById("graficoReportes");
+        if (!lienzo || etiquetas.length === 0) return;
 
-        Object.entries(datos).forEach(([clave, valor]) => {
+        if (graficoReportes) graficoReportes.destroy();
 
-            html += `
-                <tr>
-                    <td>${escapar(clave)}</td>
-                    <td>${escapar(valor)}</td>
-                </tr>
-            `;
-        });
-
-        html += "</tbody></table>";
-
-        elemento.innerHTML = html;
-    }
-
-    // REGISTRAR PRÉSTAMO
-    document.getElementById("formPrestamo")
-        .addEventListener("submit", async function(e) {
-
-            e.preventDefault();
-
-            try {
-
-                const datos = obtenerDatos(this);
-
-                datos.idSolicitud = Number(datos.idSolicitud);
-                datos.idEquipo = Number(datos.idEquipo);
-
-                await peticion(
-                    API + "/entregas",
-                    "POST",
-                    datos
-                );
-
-                mensaje(
-                    "Préstamo registrado correctamente.",
-                    "success"
-                );
-
-                this.reset();
-
-                await cargarResumen();
-
-            } catch(error) {
-
-                mensaje(error.message, "error");
-            }
-        });
-
-    // REGISTRAR DEVOLUCIÓN
-    document.getElementById("formDevolucion")
-        .addEventListener("submit", async function(e) {
-
-            e.preventDefault();
-
-            try {
-
-                const datos = obtenerDatos(this);
-
-                const id = Number(datos.idPrestamo);
-
-                delete datos.idPrestamo;
-
-                await peticion(
-                    API + "/" + id + "/devoluciones",
-                    "POST",
-                    datos
-                );
-
-                mensaje(
-                    "Devolución registrada correctamente.",
-                    "success"
-                );
-
-                this.reset();
-
-                await cargarResumen();
-
-            } catch(error) {
-
-                mensaje(error.message, "error");
-            }
-        });
-
-    // REGISTRAR NOVEDAD
-    document.getElementById("formNovedad")
-        .addEventListener("submit", async function(e) {
-
-            e.preventDefault();
-
-            try {
-
-                const datos = obtenerDatos(this);
-
-                datos.idPrestamo = Number(datos.idPrestamo);
-
-                if (datos.estadoEquipo === "") {
-                    datos.estadoEquipo = null;
+        graficoReportes = new Chart(lienzo, {
+            type: "bar",
+            data: {
+                labels: etiquetas,
+                datasets: [{
+                    label: "Cantidad",
+                    data: cantidades,
+                    backgroundColor: "rgba(54, 162, 235, 0.6)",
+                    borderColor: "rgba(54, 162, 235, 1)",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
                 }
-
-                await peticion(
-                    API + "/novedades",
-                    "POST",
-                    datos
-                );
-
-                mensaje(
-                    "Novedad registrada correctamente.",
-                    "success"
-                );
-
-                this.reset();
-
-            } catch(error) {
-
-                mensaje(error.message, "error");
             }
         });
-
-    // CONSULTAR ACTIVOS
-    async function cargarActivos() {
-
-        try {
-
-            const datos = await peticion(API + "/activos");
-
-            crearTabla("tablaActivos", datos);
-
-            document.getElementById("totalActivos").textContent =
-                obtenerLista(datos).length;
-
-        } catch(error) {
-
-            mensaje(error.message, "error");
-        }
-    }
-
-    // CONSULTAR HISTORIAL
-    async function cargarHistorial() {
-
-        try {
-
-            const datos = await peticion(API + "/historial");
-
-            crearTabla("tablaHistorial", datos);
-
-            document.getElementById("totalHistorial").textContent =
-                obtenerLista(datos).length;
-
-        } catch(error) {
-
-            mensaje(error.message, "error");
-        }
-    }
-
-    // CONSULTAR VENCIDOS
-    async function cargarVencidos() {
-
-        try {
-
-            const datos = await peticion(API + "/vencidos");
-
-            crearTabla("tablaVencidos", datos);
-
-            document.getElementById("totalVencidos").textContent =
-                obtenerLista(datos).length;
-
-        } catch(error) {
-
-            mensaje(error.message, "error");
-        }
     }
 
     // CONSULTAR REPORTES
-    async function cargarReportes() {
 
-        try {
+       async function cargarReportes() {
 
-            const datos = await peticion(API + "/reportes");
+           try {
 
-            crearTablaReporte("tablaReportes", datos);
+               const datos = await peticion(API + "/reportes");
 
-        } catch(error) {
+               crearTablaReporte("tablaReportes", datos);
+            crearGraficoReportes(datos);
 
-            mensaje(error.message, "error");
-        }
-    }
+           } catch(error) {
 
-    // CONSULTAR AUDITORÍA
-    async function cargarAuditoria() {
+               mensaje(error.message, "error");
 
-        try {
+           }
 
-            const datos = await peticion(API + "/auditoria");
+       }
 
-            crearTabla("tablaAuditoria", datos);
+       // CONSULTAR AUDITORÍA
 
-        } catch(error) {
+       async function cargarAuditoria() {
 
-            mensaje(error.message, "error");
-        }
-    }
+           try {
 
-    // ACTUALIZAR PANEL PRINCIPAL
-    async function cargarResumen() {
+               const datos = await peticion(API + "/auditoria");
 
-        await Promise.allSettled([
-            cargarActivos(),
-            cargarVencidos(),
-            cargarHistorial()
-        ]);
-    }
+               crearTabla("tablaAuditoria", datos);
 
-    // CARGAR INFORMACIÓN INICIAL
-    document.addEventListener("DOMContentLoaded", () => {
-        cargarResumen();
-    });
+           } catch(error) {
+
+               mensaje(error.message, "error");
+
+           }
+
+       }
+
+       // ACTUALIZAR PANEL PRINCIPAL
+
+       async function cargarResumen() {
+
+           await Promise.allSettled([
+
+               cargarActivos(),
+
+               cargarVencidos(),
+
+               cargarHistorial()
+
+           ]);
+
+       }
+
+       // CARGAR INFORMACIÓN INICIAL
+
+       document.addEventListener("DOMContentLoaded", () => {
+
+           cargarResumen();
+
+       });
 
 </script>
 
 </body>
+
 </html>
